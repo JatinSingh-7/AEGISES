@@ -42,11 +42,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.aegises.app.R
 
 enum class SemanticTone { VERIFIED, INFO, WARNING, CRITICAL }
 
@@ -137,12 +139,13 @@ fun RiskScoreCard(
         label = "riskScoreProgress",
     )
     val accent = toneAccent(tone)
+    val a11ySummary = stringResource(R.string.risk_score_a11y, verdictLabel, score, summary)
 
     Surface(
         modifier = modifier
             .fillMaxWidth()
             .semantics(mergeDescendants = true) {
-                contentDescription = "$verdictLabel, risk score $score out of 100. $summary"
+                contentDescription = a11ySummary
             },
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -159,12 +162,12 @@ fun RiskScoreCard(
             ) {
                 Column {
                     Text(
-                        text = "$score / 100",
+                        text = stringResource(R.string.risk_score_value, score),
                         style = MaterialTheme.typography.displaySmall,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        text = "Risk score",
+                        text = stringResource(R.string.risk_score_label),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -216,7 +219,7 @@ fun SectionHeader(
 
 @Composable
 fun OfflineStatusBanner(
-    message: String = "Offline mode — on-device protection active. Network checks paused.",
+    message: String = stringResource(R.string.offline_banner),
     modifier: Modifier = Modifier,
 ) {
     Surface(
@@ -337,7 +340,7 @@ fun AegisesEmptyState(
 @Composable
 fun AegisesErrorState(
     message: String,
-    actionLabel: String = "Try again",
+    actionLabel: String = stringResource(R.string.action_try_again),
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -362,7 +365,7 @@ fun AegisesErrorState(
                     tint = MaterialTheme.colorScheme.onErrorContainer,
                 )
                 Text(
-                    text = "Something went wrong",
+                    text = stringResource(R.string.common_error_title),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onErrorContainer,
                 )
@@ -390,7 +393,7 @@ fun AegisesErrorState(
 fun AegisesPermissionDeniedCard(
     title: String,
     rationale: String,
-    actionLabel: String = "Grant permission",
+    actionLabel: String = stringResource(R.string.action_grant_permission),
     onAction: () -> Unit,
     secondaryLabel: String? = null,
     onSecondary: (() -> Unit)? = null,

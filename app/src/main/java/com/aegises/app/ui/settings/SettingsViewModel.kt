@@ -46,8 +46,8 @@ class SettingsViewModel @Inject constructor(
     val isOnline: StateFlow<Boolean> = connectivityObserver.isOnlineFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
-    private val _statusBanner = MutableStateFlow<String?>(null)
-    val statusBanner: StateFlow<String?> = _statusBanner.asStateFlow()
+    private val _showDeletedBanner = MutableStateFlow(false)
+    val showDeletedBanner: StateFlow<Boolean> = _showDeletedBanner.asStateFlow()
 
     fun setThemeMode(mode: AppThemeMode) {
         viewModelScope.launch { settingsDataStore.setThemeMode(mode) }
@@ -112,11 +112,11 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             stopLocalVpn()
             repository.deleteAllUserData()
-            _statusBanner.value = "All AEGISES history, trusted senders, app snapshots, and settings were deleted."
+            _showDeletedBanner.value = true
         }
     }
 
     fun clearBanner() {
-        _statusBanner.value = null
+        _showDeletedBanner.value = false
     }
 }

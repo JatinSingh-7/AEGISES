@@ -516,7 +516,32 @@ def main() -> None:
     else:
         synth_hi_train, synth_hi_val = synth_hi, []
 
-    train_rows = en_train + hing_train + real_hi + synth_other + synth_hi_train
+    # Load authored 120-message Hinglish test set (WRITTEN FOR TESTING — NOT REAL-WORLD DATA)
+    # Strictly kept OUT of all training data.
+    authored_hinglish_path = repo_root / "tools" / "ml" / "hinglish_test_authored.json"
+    authored_hinglish: list[dict] = []
+    authored_keys: set[str] = set()
+    if authored_hinglish_path.exists():
+        authored_payload = json.loads(authored_hinglish_path.read_text(encoding="utf-8"))
+        for item in authored_payload.get("rows", []):
+            txt = str(item.get("text", "")).strip()
+            if txt:
+                authored_hinglish.append({
+                    "id": item.get("id"),
+                    "text": txt,
+                    "label": int(item["label"]),
+                    "category": str(item.get("category", "")),
+                    "source": "aegises_hinglish_test_authored_v1",
+                    "is_synthetic": True,
+                    "lang": "hinglish",
+                })
+                authored_keys.add(normalize_text(txt))
+
+    train_rows_raw = en_train + hing_train + real_hi + synth_other + synth_hi_train
+    train_rows = [r for r in train_rows_raw if normalize_text(r["text"]) not in authored_keys]
+    train_keys = {normalize_text(r["text"]) for r in train_rows}
+    assert len(train_keys & authored_keys) == 0, "Data leakage: authored Hinglish test rows entered training!"
+
     train_weights = np.array(
         [1.0 if not r["is_synthetic"] else 0.75 for r in train_rows], dtype=np.float32
     )
@@ -547,9 +572,28 @@ def main() -> None:
         probs = 1.0 / (1.0 + np.exp(-np.clip(logits, -30.0, 30.0)))
         return eval_split(y_s, probs, threshold=0.5)
 
+    authored_normal_bank = [r for r in authored_hinglish if r["category"] == "normal_chat_bank_mention"]
+    authored_normal_general = [r for r in authored_hinglish if r["category"] == "normal_chat"]
+
+    def run_eval_with_fp_rate(split_rows: list[dict]) -> dict:
+        if not split_rows:
+            return {"count": 0}
+        X_s, _ = vectorize_batch([r["text"] for r in split_rows], idf=idf)
+        y_s = np.array([r["label"] for r in split_rows], dtype=np.int32)
+        logits = X_s @ weights + bias
+        probs = 1.0 / (1.0 + np.exp(-np.clip(logits, -30.0, 30.0)))
+        res = eval_split(y_s, probs, threshold=0.5)
+        preds = (probs >= 0.5).astype(int)
+        res["false_positives"] = int(np.sum((preds == 1) & (y_s == 0)))
+        res["false_negatives"] = int(np.sum((preds == 0) & (y_s == 1)))
+        return res
+
     metrics = {
         "english_real_test": run_eval(en_test),
         "hinglish_real_test": run_eval(hing_test),
+        "hinglish_authored_test_NOT_REAL_WORLD": run_eval_with_fp_rate(authored_hinglish),
+        "hinglish_authored_normal_general_NOT_REAL_WORLD": run_eval_with_fp_rate(authored_normal_general),
+        "hinglish_authored_normal_bank_mentions_NOT_REAL_WORLD": run_eval_with_fp_rate(authored_normal_bank),
         "hindi_real_test": run_eval(real_hi),  # expected 0
         "hindi_synthetic_val_NOT_REAL": run_eval(synth_hi_val),
     }
@@ -587,25 +631,31 @@ def main() -> None:
     # Generate honest docs/ML_REPORT.md
     en_m = metrics["english_real_test"]
     hg_m = metrics["hinglish_real_test"]
+    hg_auth = metrics["hinglish_authored_test_NOT_REAL_WORLD"]
+    hg_norm_gen = metrics["hinglish_authored_normal_general_NOT_REAL_WORLD"]
+    hg_norm_bank = metrics["hinglish_authored_normal_bank_mentions_NOT_REAL_WORLD"]
     hi_s = metrics["hindi_synthetic_val_NOT_REAL"]
+    auth_cm = hg_auth.get("confusion_matrix_tn_fp_fn_tp", [[0, 0], [0, 0]])
 
     report = f"""# AEGISES On-Device ML Evaluation Report
 
 **Date:** {RUN_DATE}  
 **Model Artifact:** `app/src/main/assets/scam_classifier.tflite` ({len(tflite_bytes):,} bytes, TFLite v3 FlatBuffer executed via Google AI Edge LiteRT)  
 **Metadata & Featurizer:** `app/src/main/assets/scam_classifier_meta.json`  
-**Training Script:** `tools/ml/train_scam_classifier.py`
+**Training Script:** `tools/ml/train_scam_classifier.py`  
+**Authored Hinglish Evaluation Set (NOT real-world data):** `tools/ml/hinglish_test_authored.json` ({len(authored_hinglish)} messages, strictly excluded from training)
 
 ## 1. Datasets & Licensing (Verified)
 
-| Source | License | Synthetic? | Rows Loaded | Usage |
+| Source | License | Synthetic / Authored? | Rows Loaded | Usage |
 |---|---|---|---:|---|
 | [UCI SMS Spam Collection]({UCI_URL}) | CC BY 4.0 | No (real SMS) | {manifest['sources'][0]['rows_loaded']} | 80% Train / 20% Real Held-Out Test |
 | [bolewara/hinglish-scam-text-dataset]({BOLEWARA_URL}) | CC BY 4.0 | No (curated + hand-written Hinglish) | {manifest['sources'][1]['rows_loaded']} | Deduplicated against UCI; Train + Real Held-Out Test |
 | [Ridham115/indian-scam-sms-synthetic-audited]({RIDHAM_URL}) | CC BY 4.0 | **Yes (LLM-generated, audited)** | {manifest['sources'][2]['rows_loaded']} | **Training ONLY (strictly excluded from all real test sets)** |
+| `tools/ml/hinglish_test_authored.json` | Project-authored | **Yes — Written for testing, NOT real-world data** | {len(authored_hinglish)} | **Held-out Hinglish evaluation ONLY (0 rows in training; asserted)** |
 
 - Deduplication across normalized message texts yielded **{len(real_rows)} unique real/hand-written messages** and **{len(synth_rows)} unique synthetic messages**.
-- Real/non-synthetic records were prioritized over synthetic records on any overlap. Zero synthetic messages appear in the real test splits.
+- Real/non-synthetic records were prioritized over synthetic records on any overlap. Zero synthetic messages appear in the real test splits, and zero rows from `hinglish_test_authored.json` appear in training (`assert len(train_keys & authored_keys) == 0`).
 
 ## 2. Feature Pipeline & Architecture
 
@@ -615,15 +665,25 @@ def main() -> None:
 
 ## 3. Measured Metrics by Language
 
-### Real Held-Out Test Splits (Zero Synthetic Leakage)
+### A. Real Held-Out Test Splits (Zero Synthetic Leakage)
 
 | Language | Split Type | Test N (Pos / Neg) | Precision | Recall | F1 | ROC-AUC |
 |---|---|---:|---:|---:|---:|---:|
 | **English** | Real held-out (UCI + curated) | {en_m['count']} ({en_m['positives']} / {en_m['negatives']}) | **{en_m['precision']:.4f}** | **{en_m['recall']:.4f}** | **{en_m['f1']:.4f}** | **{en_m['roc_auc']}** |
-| **Hinglish** | Real/hand-written held-out | {hg_m['count']} ({hg_m['positives']} / {hg_m['negatives']}) | **{hg_m['precision']:.4f}** | **{hg_m['recall']:.4f}** | **{hg_m['f1']:.4f}** | **{hg_m['roc_auc']}** |
+| **Hinglish** | Real/hand-written held-out (`bolewara`) | {hg_m['count']} ({hg_m['positives']} / {hg_m['negatives']}) | **{hg_m['precision']:.4f}** | **{hg_m['recall']:.4f}** | **{hg_m['f1']:.4f}** | **{hg_m['roc_auc']}** |
 | **Hindi (Devanagari)** | Real held-out | **0** | N/A | N/A | N/A | N/A |
 
-### Synthetic-Only Sanity Check (NOT Real-World Accuracy)
+### B. Authored Hinglish Stress Test (Written for Testing — NOT Real-World Data)
+
+> **Important provenance disclosure:** The 120 Hinglish messages in `tools/ml/hinglish_test_authored.json` were **written specifically for testing, not collected from real-world SMS logs**. They are strictly excluded from training (`0` overlap) and include 60 diverse Indian scams (KYC, OTP, UPI refund, electricity disconnect, KBC/lottery, fake jobs, loans, investments, digital arrest, APK lures, delivery/bank/family impersonation) and 60 normal everyday Hinglish chats (30 general chats + 30 normal chats mentioning SBI, HDFC, ICICI, Airtel, Jio, Paytm, PhonePe, UPI, or bills).
+
+| Evaluation Slice | Provenance | N (Pos / Neg) | Precision | Recall | F1 | ROC-AUC | Confusion (TN / FP / FN / TP) |
+|---|---|---:|---:|---:|---:|---:|---|
+| **Authored Hinglish (All 120)** | **Written for testing (NOT real-world)** | {hg_auth.get('count', 0)} ({hg_auth.get('positives', 0)} / {hg_auth.get('negatives', 0)}) | **{hg_auth.get('precision', 0.0):.4f}** | **{hg_auth.get('recall', 0.0):.4f}** | **{hg_auth.get('f1', 0.0):.4f}** | **{hg_auth.get('roc_auc', 'N/A')}** | TN={auth_cm[0][0]}, FP={auth_cm[0][1]}, FN={auth_cm[1][0]}, TP={auth_cm[1][1]} |
+| Normal Hinglish chats (general) | Written for testing (negatives only) | {hg_norm_gen.get('count', 0)} (0 / {hg_norm_gen.get('negatives', 0)}) | — | — | — | — | False positives: **{hg_norm_gen.get('false_positives', 0)} / {hg_norm_gen.get('count', 0)}** |
+| Normal Hinglish chats mentioning banks/telecom | Written for testing (negatives only) | {hg_norm_bank.get('count', 0)} (0 / {hg_norm_bank.get('negatives', 0)}) | — | — | — | — | False positives: **{hg_norm_bank.get('false_positives', 0)} / {hg_norm_bank.get('count', 0)}** |
+
+### C. Synthetic-Only Sanity Check (NOT Real-World Accuracy)
 
 | Language | Split Type | Val N (Pos / Neg) | Precision | Recall | F1 | ROC-AUC |
 |---|---|---:|---:|---:|---:|---:|
@@ -632,9 +692,9 @@ def main() -> None:
 ## 4. Honest Assessment & Rule-Override Policy
 
 1. **English:** Strong real-world held-out performance (N={en_m['count']}). Safe to contribute meaningfully alongside deterministic rules.
-2. **Hinglish:** Held-out test sample size is small (N={hg_m['count']}). Metrics are encouraging, but variance is high due to small real sample count; therefore Hinglish detection relies heavily on AEGISES's deterministic Indian scam rules (KYC, UPI, electricity cut, loan, lottery, job, TRAI header mismatch) with ML acting as a calibrated corroborating signal.
+2. **Hinglish:** The real held-out `bolewara` slice is small (N={hg_m['count']}), so we added an independent 120-message authored Hinglish test set (`tools/ml/hinglish_test_authored.json`, **written for testing, not real-world data**) kept completely out of training. On this 120-message set, standalone ML achieved **{hg_auth.get('precision', 0.0):.4f} precision** ({hg_auth.get('false_positives', 0)}/60 false positives across general chats and bank/telecom-mention chats) and **{hg_auth.get('recall', 0.0):.4f} recall** ({auth_cm[1][1]}/60 scams detected; {hg_auth.get('false_negatives', 0)}/60 ML false negatives, especially conversational Indian scams like digital arrest, family emergencies, and APK lures). That recall gap confirms why AEGISES's `HybridDetectionEngine` pairs ML with deterministic Indian scam rules, link analysis, and TRAI sender-header checks (requiring **both** organisation impersonation **and** a risky request before flagging personal-number bank/telecom mentions).
 3. **Hindi (Devanagari):** No public, openly licensed real-world Hindi Devanagari SMS scam test corpus was available at build time. The synthetic-only validation score above **does not represent real-world accuracy**. Consequently, AEGISES explicitly caps ML influence on Devanagari messages and relies primarily on deterministic Hindi scam rules, sender-header validation, and link analysis.
-4. **Strong Evidence Overrides ML:** Across all languages, deterministic high-confidence evidence (e.g., personal 10-digit number impersonating SBI/HDFC/RBI/UIDAI, lookalike/Punycode bank domain, explicit OTP/PIN harvesting + urgency, APK link) overrides a low ML probability, and genuine TRAI headers NEVER bypass content checks.
+4. **Strong Evidence Overrides ML:** Across all languages, deterministic high-confidence evidence (e.g., personal 10-digit number impersonating SBI/HDFC/RBI/UIDAI with a risky request, lookalike/Punycode bank domain, explicit OTP/PIN harvesting + urgency, APK link) overrides a low ML probability, and genuine TRAI headers NEVER bypass content checks.
 """
     (docs_dir / "ML_REPORT.md").write_text(report, encoding="utf-8")
     print("Training & LiteRT export complete!")

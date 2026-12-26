@@ -4,32 +4,22 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.provider.Telephony
-import com.aegises.app.data.local.SettingsDataStore
-import com.aegises.app.data.repository.AegisesRepository
-import com.aegises.app.domain.engine.HybridDetectionEngine
-import com.aegises.app.domain.model.ScanSource
-import com.aegises.app.domain.model.VerdictLevel
-import com.aegises.app.service.notification.NotificationHelper
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * Passive SMS scanner (`SMS_RECEIVED`) active when the user grants RECEIVE_SMS
- * without setting AEGISES as the default SMS app.
+ * Passive SMS scanner (`SMS_RECEIVED`) active when RECEIVE_SMS is granted without making AEGISES
+ * the default SMS app. Delegates directly to the shared [IncomingSmsProcessor].
  */
 @AndroidEntryPoint
 class SmsPassiveReceiver : BroadcastReceiver() {
 
-    @Inject lateinit var detectionEngine: HybridDetectionEngine
-    @Inject lateinit var repository: AegisesRepository
+    @Inject lateinit var incomingSmsProcessor: IncomingSmsProcessor
     @Inject lateinit var smsHelper: SmsManagerHelper
-    @Inject lateinit var settingsDataStore: SettingsDataStore
-    @Inject lateinit var notificationHelper: NotificationHelper
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Telephony.Sms.Intents.SMS_RECEIVED_ACTION) return
@@ -40,31 +30,26 @@ class SmsPassiveReceiver : BroadcastReceiver() {
         if (messages.isNullOrEmpty()) return
 
         val grouped = LinkedHashMap<String, StringBuilder>()
+        var timestamp = System.currentTimeMillis()
         for (msg in messages) {
             val sender = msg.displayOriginatingAddress ?: msg.originatingAddress ?: "Unknown"
             grouped.getOrPut(sender) { StringBuilder() }.append(msg.displayMessageBody ?: "")
+            if (msg.timestampMillis > 0L) timestamp = msg.timestampMillis
         }
 
         val pendingResult = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
-                val settings = settingsDataStore.settingsFlow.first()
-                if (!settings.smsAutoScanEnabled) return@launch
-
                 for ((sender, bodyBuilder) in grouped) {
-                    val body = bodyBuilder.toString()
-                    val trusted = repository.isSenderTrusted(sender)
-                    val result = detectionEngine.analyzeMessage(
-                        text = body,
+                    incomingSmsProcessor.processIncomingSms(
                         sender = sender,
-                        source = ScanSource.SMS_INCOMING,
-                        isSenderUserTrusted = trusted,
-                        allowNetworkLinkCheck = false,
+                        body = bodyBuilder.toString(),
+                        timestampMs = timestamp,
+                        isSimulated = false,
+                        persistToTelephonyInbox = false,
+                        respectAutoScanToggle = true,
+                        postNotifications = true,
                     )
-                    val scanId = repository.saveScanResult(result)
-                    if (result.verdict.severityRank >= VerdictLevel.SUSPICIOUS.severityRank) {
-                        notificationHelper.postThreatAlert(scanId, result)
-                    }
                 }
             } finally {
                 pendingResult.finish()

@@ -49,9 +49,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aegises.app.R
 import com.aegises.app.core.designsystem.AegisesEmptyState
 import com.aegises.app.core.designsystem.AegisesErrorState
 import com.aegises.app.core.designsystem.AegisesLoadingState
@@ -65,10 +67,36 @@ import com.aegises.app.core.designsystem.SemanticBadge
 import com.aegises.app.core.designsystem.SemanticTone
 import com.aegises.app.domain.model.AppAuditReport
 import com.aegises.app.domain.model.VerdictLevel
+import com.aegises.app.service.advanced.ShizukuStatus
+import com.aegises.app.ui.home.verdictLabel
 import com.aegises.app.ui.home.verdictToTone
 import com.aegises.app.ui.messages.reasonToTone
 import java.text.DateFormat
 import java.util.Date
+
+@Composable
+fun shizukuStatusLabel(status: ShizukuStatus): String = when (status) {
+    ShizukuStatus.NOT_INSTALLED -> stringResource(R.string.shizuku_status_not_installed)
+    ShizukuStatus.STOPPED -> stringResource(R.string.shizuku_status_stopped)
+    ShizukuStatus.PERMISSION_REQUIRED -> stringResource(R.string.shizuku_status_permission)
+    ShizukuStatus.READY -> stringResource(R.string.shizuku_status_ready)
+}
+
+@Composable
+fun shizukuBadgeLabel(status: ShizukuStatus): String = when (status) {
+    ShizukuStatus.NOT_INSTALLED -> stringResource(R.string.shizuku_badge_not_installed)
+    ShizukuStatus.STOPPED -> stringResource(R.string.shizuku_badge_stopped)
+    ShizukuStatus.PERMISSION_REQUIRED -> stringResource(R.string.shizuku_badge_permission)
+    ShizukuStatus.READY -> stringResource(R.string.shizuku_badge_ready)
+}
+
+@Composable
+private fun appFilterLabel(filter: AppFilter): String = when (filter) {
+    AppFilter.ALL -> stringResource(R.string.filter_app_all)
+    AppFilter.HIGH_RISK -> stringResource(R.string.filter_app_high_risk)
+    AppFilter.SIDELOADED -> stringResource(R.string.filter_app_sideloaded)
+    AppFilter.UNUSUAL_PERMS -> stringResource(R.string.filter_app_unusual_perms)
+}
 
 @Composable
 fun AppsTabScreen(
@@ -118,11 +146,11 @@ fun AppsTabScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "${state.apps.size} installed apps audited",
+                                text = stringResource(R.string.apps_audited_count, state.apps.size),
                                 style = MaterialTheme.typography.titleMedium,
                             )
                             Text(
-                                text = "Baseline: AEGISES Curated Category Profiles (2026-12-26)",
+                                text = stringResource(R.string.apps_baseline_label),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -131,7 +159,7 @@ fun AppsTabScreen(
                             onClick = { viewModel.scanInstalledApps() },
                             modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
                         ) {
-                            Icon(Icons.Outlined.Refresh, contentDescription = "Rescan installed apps")
+                            Icon(Icons.Outlined.Refresh, contentDescription = stringResource(R.string.apps_rescan_cd))
                         }
                     }
 
@@ -147,7 +175,7 @@ fun AppsTabScreen(
                         ) {
                             Icon(Icons.Outlined.FileOpen, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Scan APK", maxLines = 1)
+                            Text(stringResource(R.string.apps_btn_scan_apk), maxLines = 1)
                         }
                         OutlinedButton(
                             onClick = { onNavigate("behaviour_monitor") },
@@ -157,7 +185,7 @@ fun AppsTabScreen(
                         ) {
                             Icon(Icons.Outlined.MonitorHeart, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Behaviour", maxLines = 1)
+                            Text(stringResource(R.string.apps_btn_behaviour), maxLines = 1)
                         }
                     }
 
@@ -169,7 +197,7 @@ fun AppsTabScreen(
                     ) {
                         Icon(Icons.Outlined.History, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Permission history over time")
+                        Text(stringResource(R.string.apps_btn_perm_history))
                     }
 
                     Row(
@@ -177,7 +205,7 @@ fun AppsTabScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text("Include pre-installed system apps", style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.apps_include_system), style = MaterialTheme.typography.bodyMedium)
                         Switch(
                             checked = state.includeSystemApps,
                             onCheckedChange = { viewModel.scanInstalledApps(includeSystem = it) },
@@ -199,7 +227,7 @@ fun AppsTabScreen(
                     FilterChip(
                         selected = state.selectedFilter == filter,
                         onClick = { viewModel.setFilter(filter) },
-                        label = { Text(filter.label) },
+                        label = { Text(appFilterLabel(filter)) },
                         modifier = Modifier.defaultMinSize(minHeight = AegisesSpacing.minTouchTarget),
                     )
                 }
@@ -211,14 +239,14 @@ fun AppsTabScreen(
         }
 
         if (state.isScanning) {
-            item { AegisesLoadingState("Checking installed apps, certificates, and native libraries...") }
+            item { AegisesLoadingState(stringResource(R.string.apps_scanning)) }
         } else if (filteredApps.isEmpty()) {
             item {
                 AegisesEmptyState(
-                    title = "No apps match this filter",
-                    description = "Try switching to All apps or include system apps to inspect pre-installed packages.",
+                    title = stringResource(R.string.apps_empty_title),
+                    description = stringResource(R.string.apps_empty_desc),
                     icon = Icons.Outlined.Android,
-                    actionLabel = "Show all apps",
+                    actionLabel = stringResource(R.string.apps_show_all),
                     onAction = { viewModel.setFilter(AppFilter.ALL) },
                 )
             }
@@ -264,11 +292,15 @@ private fun AppAuditRow(app: AppAuditReport, onClick: () -> Unit) {
                     modifier = Modifier.weight(1f),
                 )
                 Spacer(Modifier.width(8.dp))
-                val appBadgeLabel = if (app.verdict == VerdictLevel.SPAM) "Caution" else app.verdict.displayName
+                val appBadgeLabel = if (app.verdict == VerdictLevel.SPAM) {
+                    stringResource(R.string.verdict_caution)
+                } else {
+                    verdictLabel(app.verdict)
+                }
                 SemanticBadge(label = "$appBadgeLabel • ${app.riskScore}", tone = tone)
             }
             Text(
-                text = "${app.installerLabel} • API ${app.targetSdk} • ${app.inferredCategory}",
+                text = stringResource(R.string.apps_row_meta, app.installerLabel, app.targetSdk, app.inferredCategory),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -303,7 +335,7 @@ fun AppDetailScreen(
                 title = { Text(state.selectedApp?.appName ?: packageName, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.cd_back))
                     }
                 },
             )
@@ -311,7 +343,7 @@ fun AppDetailScreen(
     ) { padding ->
         val app = state.selectedApp
         if (app == null) {
-            AegisesLoadingState("Loading app security details...", modifier = Modifier.padding(padding))
+            AegisesLoadingState(stringResource(R.string.app_detail_loading), modifier = Modifier.padding(padding))
             return@Scaffold
         }
 
@@ -325,9 +357,9 @@ fun AppDetailScreen(
             item {
                 RiskScoreCard(
                     score = app.riskScore,
-                    verdictLabel = app.verdict.displayName,
+                    verdictLabel = verdictLabel(app.verdict),
                     tone = verdictToTone(app.verdict),
-                    summary = "${app.packageName} v${app.versionName} • ${app.installerLabel}",
+                    summary = stringResource(R.string.app_detail_summary, app.packageName, app.versionName, app.installerLabel),
                 )
             }
             item {
@@ -344,15 +376,15 @@ fun AppDetailScreen(
                 ) {
                     Icon(Icons.Outlined.OpenInNew, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
-                    Text("Open Android App Settings (permissions / uninstall)")
+                    Text(stringResource(R.string.app_detail_open_settings))
                 }
             }
-            item { SectionHeader(title = "Findings & evidence") }
+            item { SectionHeader(title = stringResource(R.string.app_detail_findings)) }
             items(app.reasons) { r ->
                 EvidenceItemRow(title = r.title, detail = r.detail, tone = reasonToTone(r.severity))
             }
             item {
-                SectionHeader(title = "Technical profile")
+                SectionHeader(title = stringResource(R.string.app_detail_tech_header))
                 Surface(
                     shape = MaterialTheme.shapes.medium,
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -362,17 +394,25 @@ fun AppDetailScreen(
                         modifier = Modifier.padding(AegisesSpacing.md),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        Text("Installer: ${app.installerLabel}", style = MaterialTheme.typography.bodySmall)
-                        Text("Target SDK: ${app.targetSdk} (Min SDK: ${app.minSdk})", style = MaterialTheme.typography.bodySmall)
-                        Text("Exported components: ${app.exportedComponentsCount}", style = MaterialTheme.typography.bodySmall)
-                        Text("Category baseline: ${app.inferredCategory} (${app.baselineSourceLabel}, ${app.baselineCollectionDate})", style = MaterialTheme.typography.bodySmall)
-                        Text("Signing cert SHA-256: ${app.signingCertSha256.take(47)}...", style = MaterialTheme.typography.bodySmall)
+                        val noneText = stringResource(R.string.common_none)
+                        val noneDetectedText = stringResource(R.string.common_none_detected)
+                        Text(stringResource(R.string.app_detail_installer, app.installerLabel), style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(R.string.app_detail_sdk, app.targetSdk, app.minSdk), style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(R.string.app_detail_exported, app.exportedComponentsCount), style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(R.string.app_detail_baseline, app.inferredCategory, app.baselineSourceLabel, app.baselineCollectionDate), style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(R.string.app_detail_cert, app.signingCertSha256.take(47)), style = MaterialTheme.typography.bodySmall)
                         Text(
-                            text = "Native libraries (.so): ${if (app.nativeLibraries.isEmpty()) "None" else app.nativeLibraries.take(8).joinToString()}",
+                            text = stringResource(
+                                R.string.app_detail_native_libs,
+                                if (app.nativeLibraries.isEmpty()) noneText else app.nativeLibraries.take(8).joinToString(),
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                         )
                         Text(
-                            text = "Mining indicators: ${if (app.miningIndicators.isEmpty()) "None detected" else app.miningIndicators.joinToString()}",
+                            text = stringResource(
+                                R.string.app_detail_mining,
+                                if (app.miningIndicators.isEmpty()) noneDetectedText else app.miningIndicators.joinToString(),
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
@@ -399,10 +439,10 @@ fun ApkScannerScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Safe APK file scanner") },
+                title = { Text(stringResource(R.string.apk_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.cd_back))
                     }
                 },
             )
@@ -417,7 +457,7 @@ fun ApkScannerScreen(
         ) {
             item {
                 Text(
-                    text = "Inspects APK files statically without executing them. Protected by 150 MB size limit, ZIP bomb guards, and path-traversal checks.",
+                    text = stringResource(R.string.apk_description),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -431,11 +471,11 @@ fun ApkScannerScreen(
                 ) {
                     Icon(Icons.Outlined.FileOpen, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
-                    Text("Select APK file to inspect")
+                    Text(stringResource(R.string.apk_pick_button))
                 }
             }
             if (state.isScanningApk) {
-                item { AegisesLoadingState("Inspecting APK archive safely...") }
+                item { AegisesLoadingState(stringResource(R.string.apk_loading)) }
             }
             state.error?.let { err ->
                 item { AegisesErrorState(message = err, onRetry = { picker.launch(arrayOf("*/*")) }) }
@@ -444,9 +484,9 @@ fun ApkScannerScreen(
                 item {
                     RiskScoreCard(
                         score = rep.riskScore,
-                        verdictLabel = rep.verdict.displayName,
+                        verdictLabel = verdictLabel(rep.verdict),
                         tone = verdictToTone(rep.verdict),
-                        summary = "${rep.fileName} (${rep.fileSizeBytes / 1024} KB • ${rep.zipEntryCount} ZIP entries)",
+                        summary = stringResource(R.string.apk_summary, rep.fileName, rep.fileSizeBytes / 1024, rep.zipEntryCount),
                     )
                 }
                 items(rep.reasons) { r ->
@@ -469,10 +509,10 @@ fun PermissionHistoryScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Permission history") },
+                title = { Text(stringResource(R.string.perm_hist_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.cd_back))
                     }
                 },
             )
@@ -488,10 +528,10 @@ fun PermissionHistoryScreen(
             if (events.isEmpty()) {
                 item {
                     AegisesEmptyState(
-                        title = "No permission changes recorded yet",
-                        description = "AEGISES compares snapshots each time you scan apps. When an app gains or loses sensitive permissions or changes risk score, it appears here with a direct link to Android Settings.",
+                        title = stringResource(R.string.perm_hist_empty_title),
+                        description = stringResource(R.string.perm_hist_empty_desc),
                         icon = Icons.Outlined.History,
-                        actionLabel = "Scan apps now",
+                        actionLabel = stringResource(R.string.perm_hist_scan_now),
                         onAction = { viewModel.scanInstalledApps() },
                     )
                 }
@@ -529,12 +569,12 @@ fun PermissionHistoryScreen(
                                 SemanticBadge(label = ev.changeType.replace('_', ' '), tone = tone)
                             }
                             Text(
-                                text = "${ev.permission.substringAfterLast('.')} • Risk ${ev.previousRiskScore} -> ${ev.newRiskScore}",
+                                text = stringResource(R.string.perm_hist_risk_change, ev.permission.substringAfterLast('.'), ev.previousRiskScore, ev.newRiskScore),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             Text(
-                                text = "$time • Tap to open Android App Settings",
+                                text = stringResource(R.string.perm_hist_tap_settings, time),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.primary,
                             )
@@ -563,10 +603,10 @@ fun BehaviourMonitorScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Behaviour & mining monitor") },
+                title = { Text(stringResource(R.string.behav_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.cd_back))
                     }
                 },
             )
@@ -590,16 +630,17 @@ fun BehaviourMonitorScreen(
                         verticalArrangement = Arrangement.spacedBy(AegisesSpacing.sm),
                     ) {
                         Text(
-                            text = "Evidence-based anomaly detection",
+                            text = stringResource(R.string.behav_card_title),
                             style = MaterialTheme.typography.titleMedium,
                         )
                         Text(
-                            text = "Signals here indicate suspicious activity with evidence — never proof of malware. Local VPN inspects DNS domain names only (no traffic decryption).",
+                            text = stringResource(R.string.behav_card_desc),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        val vpnLabel = stringResource(if (vpnRunning) R.string.common_active else R.string.common_off)
                         Text(
-                            text = "Local VPN: ${if (vpnRunning) "Active" else "Off"} • Shizuku: ${shizukuStatus.label}",
+                            text = stringResource(R.string.behav_status_line, vpnLabel, shizukuStatusLabel(shizukuStatus)),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.primary,
                         )
@@ -611,7 +652,7 @@ fun BehaviourMonitorScreen(
                                     .weight(1f)
                                     .defaultMinSize(minHeight = AegisesSpacing.minTouchTarget),
                             ) {
-                                Text(if (state.isCheckingBehaviour) "Checking..." else "Run check now")
+                                Text(stringResource(if (state.isCheckingBehaviour) R.string.behav_checking else R.string.behav_run_now))
                             }
                             OutlinedButton(
                                 onClick = onOpenAdvancedSetup,
@@ -619,7 +660,7 @@ fun BehaviourMonitorScreen(
                                     .weight(1f)
                                     .defaultMinSize(minHeight = AegisesSpacing.minTouchTarget),
                             ) {
-                                Text("Advanced setup")
+                                Text(stringResource(R.string.behav_advanced_setup))
                             }
                         }
                     }
@@ -629,9 +670,9 @@ fun BehaviourMonitorScreen(
             if (!state.hasUsageStatsAccess) {
                 item {
                     AegisesPermissionDeniedCard(
-                        title = "Usage access not granted",
-                        rationale = "Grant Usage Access in Android Settings so Basic mode can check 24-hour data spikes and background activity on-device.",
-                        actionLabel = "Open Usage Access Settings",
+                        title = stringResource(R.string.behav_usage_title),
+                        rationale = stringResource(R.string.behav_usage_rationale),
+                        actionLabel = stringResource(R.string.behav_usage_action),
                         onAction = {
                             runCatching { context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
                         },
@@ -639,12 +680,12 @@ fun BehaviourMonitorScreen(
                 }
             }
 
-            item { SectionHeader(title = "Observed signals (${signals.size})") }
+            item { SectionHeader(title = stringResource(R.string.behav_signals_header, signals.size)) }
             if (signals.isEmpty()) {
                 item {
                     AegisesEmptyState(
-                        title = "No suspicious behaviour observed",
-                        description = "Run a check or enable Local VPN / Shizuku in Advanced Setup to monitor DNS lookups, CPU spikes, and sensitive sensor access.",
+                        title = stringResource(R.string.behav_empty_title),
+                        description = stringResource(R.string.behav_empty_desc),
                         icon = Icons.Outlined.Security,
                     )
                 }
@@ -659,7 +700,7 @@ fun BehaviourMonitorScreen(
             }
 
             if (domains.isNotEmpty()) {
-                item { SectionHeader(title = "Contacted domains via Local VPN (${domains.size})") }
+                item { SectionHeader(title = stringResource(R.string.behav_domains_header, domains.size)) }
                 items(domains.take(25), key = { it.domain }) { d ->
                     Surface(
                         shape = MaterialTheme.shapes.medium,
@@ -676,13 +717,14 @@ fun BehaviourMonitorScreen(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(d.domain, style = MaterialTheme.typography.titleSmall)
                                 Text(
-                                    text = "${d.protocol} • ${d.hitCount} lookup(s)" + (d.reason?.let { " • $it" } ?: ""),
+                                    text = stringResource(R.string.behav_domain_meta, d.protocol, d.hitCount) +
+                                        (d.reason?.let { " • $it" } ?: ""),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                             if (d.isSuspicious) {
-                                SemanticBadge(label = "Suspicious", tone = SemanticTone.WARNING)
+                                SemanticBadge(label = stringResource(R.string.verdict_suspicious), tone = SemanticTone.WARNING)
                             }
                         }
                     }

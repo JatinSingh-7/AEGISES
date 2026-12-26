@@ -68,6 +68,69 @@
         ]
       ]
     },
+    "hinglish_authored_test_NOT_REAL_WORLD": {
+      "count": 120,
+      "positives": 60,
+      "negatives": 60,
+      "precision": 1.0,
+      "recall": 0.8333,
+      "f1": 0.9091,
+      "roc_auc": 0.9803,
+      "confusion_matrix_tn_fp_fn_tp": [
+        [
+          60,
+          0
+        ],
+        [
+          10,
+          50
+        ]
+      ],
+      "false_positives": 0,
+      "false_negatives": 10
+    },
+    "hinglish_authored_normal_general_NOT_REAL_WORLD": {
+      "count": 30,
+      "positives": 0,
+      "negatives": 30,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "roc_auc": null,
+      "confusion_matrix_tn_fp_fn_tp": [
+        [
+          30,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "false_positives": 0,
+      "false_negatives": 0
+    },
+    "hinglish_authored_normal_bank_mentions_NOT_REAL_WORLD": {
+      "count": 30,
+      "positives": 0,
+      "negatives": 30,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "roc_auc": null,
+      "confusion_matrix_tn_fp_fn_tp": [
+        [
+          30,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "false_positives": 0,
+      "false_negatives": 0
+    },
     "hindi_real_test": {
       "count": 0
     },

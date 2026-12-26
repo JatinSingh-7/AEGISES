@@ -19,6 +19,7 @@ import com.aegises.app.service.advanced.BehaviourCollector
 import com.aegises.app.service.advanced.ShizukuBridge
 import com.aegises.app.service.notification.NotificationHelper
 import com.aegises.app.service.ocr.ScreenshotOcrEngine
+import com.aegises.app.service.sms.IncomingSmsProcessor
 import com.aegises.app.service.sms.SmsManagerHelper
 import dagger.Module
 import dagger.Provides
@@ -99,6 +100,21 @@ object AppModule {
     @Provides @Singleton
     fun provideSmsManagerHelper(@ApplicationContext context: Context): SmsManagerHelper =
         SmsManagerHelper(context)
+
+    @Provides @Singleton
+    fun provideIncomingSmsProcessor(
+        detectionEngine: HybridDetectionEngine,
+        repository: AegisesRepository,
+        smsHelper: SmsManagerHelper,
+        settingsDataStore: SettingsDataStore,
+        notificationHelper: NotificationHelper,
+    ): IncomingSmsProcessor = IncomingSmsProcessor(
+        detectionEngine = detectionEngine,
+        repository = repository,
+        smsHelper = smsHelper,
+        settingsDataStore = settingsDataStore,
+        notificationHelper = notificationHelper,
+    )
 
     @Provides @Singleton
     fun provideNotificationHelper(@ApplicationContext context: Context): NotificationHelper =

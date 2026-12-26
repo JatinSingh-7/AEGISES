@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- App & Navigation -->
     <string name="app_name">AEGISES</string>
     <string name="notification_listener_label">AEGISES Scam Alert Shield</string>
     <string name="nav_home">Home</string>
@@ -7,17 +8,27 @@
     <string name="nav_apps">Apps</string>
     <string name="nav_history">History</string>
     <string name="nav_settings">Settings</string>
+    <string name="cd_back">Back</string>
 
-    <string name="status_protected">Device protection active</string>
-    <string name="status_attention">Action recommended</string>
-    <string name="status_alert">High-risk threat detected</string>
+    <!-- Common Labels & States -->
+    <string name="badge_simulated">Simulated</string>
+    <string name="common_ok">OK</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_clear">Clear</string>
+    <string name="common_active">Active</string>
+    <string name="common_optional">Optional</string>
+    <string name="common_stopped">Stopped</string>
+    <string name="common_off">Off</string>
+    <string name="common_none">None</string>
+    <string name="common_none_detected">None detected</string>
+    <string name="common_unknown">Unknown</string>
+    <string name="common_error_title">Something went wrong</string>
     <string name="offline_banner">Offline mode — on-device scam, link-pattern, and app checks remain active.</string>
-
-    <string name="verdict_low_risk">Low risk</string>
-    <string name="verdict_spam">Spam</string>
-    <string name="verdict_suspicious">Suspicious</string>
-    <string name="verdict_likely_scam">Likely scam</string>
-
+    <string name="risk_score_label">Risk score</string>
+    <string name="risk_score_value">%1$d / 100</string>
+    <string name="risk_score_a11y">%1$s, risk score %2$d out of 100. %3$s</string>
+    <string name="action_try_again">Try again</string>
+    <string name="action_grant_permission">Grant permission</string>
     <string name="action_paste_message">Paste message</string>
     <string name="action_scan_screenshot">Scan screenshot</string>
     <string name="action_check_link">Check link</string>
@@ -25,22 +36,389 @@
     <string name="action_offline_assistant">Safety guide</string>
     <string name="action_scan_apk">Scan APK file</string>
     <string name="action_mark_scam">Mark as scam</string>
+    <string name="action_marked_scam">Marked scam</string>
     <string name="action_mark_safe">Mark safe</string>
+    <string name="action_marked_safe">Marked safe</string>
     <string name="action_trust_sender">Trust sender</string>
     <string name="action_open_settings">Open Android Settings</string>
-    <string name="action_try_again">Try again</string>
 
-    <string name="emergency_title">Emergency Fraud Help</string>
-    <string name="emergency_call_1930">Call 1930 Cybercrime Helpline</string>
-    <string name="emergency_open_portal">Open cybercrime.gov.in</string>
+    <!-- Verdicts & Sources -->
+    <string name="verdict_low_risk">Low risk</string>
+    <string name="verdict_spam">Spam</string>
+    <string name="verdict_caution">Caution</string>
+    <string name="verdict_suspicious">Suspicious</string>
+    <string name="verdict_likely_scam">Likely scam</string>
 
-    <string name="assistant_title">Offline Safety Guide</string>
+    <string name="source_sms_incoming">Incoming SMS</string>
+    <string name="source_notification">Notification</string>
+    <string name="source_manual_text">Pasted Text</string>
+    <string name="source_shared_text">Shared Text</string>
+    <string name="source_screenshot_ocr">Screenshot OCR</string>
+    <string name="source_link_check">Link Check</string>
+    <string name="source_app_scan">App Scan</string>
+    <string name="source_apk_file">APK File</string>
+
+    <!-- Home Screen -->
+    <string name="status_protected">On-device protection active</string>
+    <string name="status_attention">Action recommended</string>
+    <string name="status_alert">High-risk threat detected</string>
+    <string name="home_loading">Checking on-device protection status…</string>
+    <string name="home_status_label_protected">Protected</string>
+    <string name="home_status_label_attention">Attention</string>
+    <string name="home_status_label_critical">Action needed</string>
+    <string name="home_status_scam_single">1 high-risk scam alert</string>
+    <string name="home_status_scam_plural">%1$d high-risk scam alerts</string>
+    <string name="home_status_scam_subtitle">Review the flagged message or link below. Never share OTPs or UPI PINs.</string>
+    <string name="home_status_apps_single">1 app needs review</string>
+    <string name="home_status_apps_plural">%1$d apps need review</string>
+    <string name="home_status_apps_subtitle">Inspect sideloaded or unusual permissions in the Apps tab.</string>
+    <string name="home_status_manual_title">Manual scanning ready</string>
+    <string name="home_status_manual_subtitle">Grant SMS or Notification access for automatic scam alerts, or paste messages anytime.</string>
+    <string name="home_status_default_subtitle">All scans stay on your phone. No accounts or uploads.</string>
+    <string name="home_shield_default_sms">Default SMS shield active</string>
+    <string name="home_shield_sms">SMS shield active</string>
+    <string name="home_shield_manual">Manual scan ready</string>
+    <string name="home_shield_notif">Notification shield on</string>
+    <string name="home_shield_advanced">Advanced mode</string>
+
+    <string name="home_next_step_label">Next recommended step</string>
+    <string name="home_action_review_scam_title">Review latest likely scam</string>
+    <string name="home_action_review_scam_fallback">High-risk scam indicators matched.</string>
+    <string name="home_action_view_details">View details</string>
+    <string name="home_action_review_app_title">Review %1$s</string>
+    <string name="home_action_review_app_fallback">Unusual app signals found.</string>
+    <string name="home_action_inspect_apps">Inspect apps</string>
+    <string name="home_action_first_audit_title">Run your first installed-app audit</string>
+    <string name="home_action_first_audit_desc">Check all installed apps for sideloading, debug signing, native libraries, and unusual permissions.</string>
+    <string name="home_action_scan_apps">Scan apps</string>
+    <string name="home_action_enable_auto_title">Enable automatic SMS or WhatsApp alerts</string>
+    <string name="home_action_enable_auto_desc">Optional: grant SMS or Notification access so AEGISES warns you as scam messages arrive.</string>
+    <string name="home_action_review_permissions">Review permissions</string>
+    <string name="home_action_check_now_title">Check a message, screenshot, or link</string>
+    <string name="home_action_check_now_desc">Paste suspicious text or upload a screenshot for instant English, Hindi, and Hinglish analysis.</string>
+
+    <string name="home_quick_header">Check something now</string>
+    <string name="home_quick_paste_title">Paste message or SMS</string>
+    <string name="home_quick_paste_subtitle">Check English, Hindi, or Hinglish text and sender IDs</string>
+    <string name="home_quick_ocr_title">Scan screenshot (OCR)</string>
+    <string name="home_quick_ocr_subtitle">Extract editable Latin &amp; Devanagari text on-device</string>
+    <string name="home_quick_link_title">Inspect a link</string>
+    <string name="home_quick_link_subtitle">Check Punycode, lookalikes, shorteners &amp; redirects</string>
+    <string name="home_quick_guide_title">Offline safety guide</string>
+    <string name="home_quick_guide_subtitle">Rule-based answers for UPI, KYC, and fraud questions</string>
+
+    <string name="home_emergency_title">Already clicked or paid? Call 1930</string>
+    <string name="home_emergency_subtitle">Step-by-step recovery &amp; cybercrime.gov.in</string>
+    <string name="home_emergency_cd">Open emergency help</string>
+    <string name="home_clusters_header">Linked fraud patterns (%1$d)</string>
+    <string name="home_recent_header">Recent activity</string>
+    <string name="home_all_history">All history</string>
+    <string name="home_empty_title">No scans recorded yet</string>
+    <string name="home_empty_desc">Paste a suspicious message, scan a screenshot, or inspect a link to see real on-device alerts here.</string>
+    <string name="home_empty_action">Paste a message</string>
+
+    <!-- Messages & SMS Diagnostics -->
+    <string name="msg_compose_cd">Compose new SMS</string>
+    <string name="msg_manual_scanners">Manual scanners</string>
+    <string name="msg_btn_paste">Paste</string>
+    <string name="msg_btn_ocr">OCR</string>
+    <string name="msg_btn_link">Link</string>
+    <string name="msg_default_sms_title">Default SMS protection</string>
+    <string name="msg_default_sms_active_desc">AEGISES is your default SMS app. Incoming SMS and MMS are stored directly in Android\'s messaging database and scanned on-device.</string>
+    <string name="msg_default_sms_inactive_desc">Set AEGISES as your default SMS app for a full protected inbox (send, receive, MMS, and live TRAI header checks), or keep using manual scan.</string>
+    <string name="msg_set_default_sms">Set as Default SMS app</string>
+    <string name="msg_sms_inbox_header">SMS inbox</string>
+    <string name="msg_perm_title">SMS permission not granted</string>
+    <string name="msg_perm_rationale">Allow SMS access to read your inbox and automatically flag fake KYC, UPI, and bank messages on-device. You can still paste messages or scan screenshots without this permission.</string>
+    <string name="msg_perm_allow">Allow SMS access</string>
+    <string name="msg_perm_paste_manual">Paste manually</string>
+    <string name="msg_loading_threads">Loading SMS conversations on-device…</string>
+    <string name="msg_empty_threads_title">No SMS conversations found</string>
+    <string name="msg_empty_threads_desc">Incoming and sent messages on this device will appear here.</string>
+    <string name="msg_compose_action">Compose SMS</string>
+    <string name="msg_thread_meta">%1$d message(s) • %2$s</string>
+    <string name="msg_thread_unread"> • %1$d unread</string>
+
+    <!-- SMS Diagnostic Banner -->
+    <string name="sms_diag_title_active">Incoming SMS scanning active</string>
+    <string name="sms_diag_title_inactive">Incoming SMS scanning inactive</string>
+    <string name="sms_diag_title_partial">SMS alerts partially restricted</string>
+    <string name="sms_diag_active_desc">Real incoming SMS messages are scanned on-device and high-risk alerts can post notifications.</string>
+    <string name="sms_diag_reason_no_telephony">This device does not report SMS telephony hardware (Wi-Fi-only tablet or non-cellular device).</string>
+    <string name="sms_diag_reason_receive_denied">RECEIVE_SMS permission is not granted, so Android will not notify AEGISES when an SMS arrives.</string>
+    <string name="sms_diag_reason_read_denied">READ_SMS permission is not granted, so the SMS inbox cannot be read.</string>
+    <string name="sms_diag_reason_autoscan_off">Automatic SMS scanning is turned off in Settings.</string>
+    <string name="sms_diag_reason_notif_denied">Notification permission (Android 13+) is off — AEGISES scans incoming SMS silently into History, but Android blocks warning pop-ups.</string>
+    <string name="sms_diag_restricted_hint">If Android greyed out SMS permissions on a sideloaded build, open App Info → ⋮ menu → Allow restricted settings.</string>
+    <string name="sms_diag_fix_permissions">Grant SMS &amp; Alert permissions</string>
+    <string name="sms_diag_enable_autoscan">Turn on auto-scan</string>
+    <string name="sms_diag_open_app_info">Open App Info</string>
+
+    <!-- Conversation & Compose SMS -->
+    <string name="conv_check_scam">Check scam risk</string>
+    <string name="conv_reply_placeholder">Reply via SMS</string>
+    <string name="conv_send_cd">Send SMS</string>
+    <string name="compose_title">New SMS message</string>
+    <string name="compose_recipient_label">Recipient phone number</string>
+    <string name="compose_message_label">Message</string>
+    <string name="compose_sending">Sending…</string>
+    <string name="compose_send">Send SMS</string>
+
+    <!-- Manual Scan -->
+    <string name="manual_title">Scan message or SMS</string>
+    <string name="manual_privacy_note">Analyzes English, Hindi, and Hinglish text completely on your phone. Nothing is uploaded.</string>
+    <string name="manual_sender_label">Sender ID or phone number (optional)</string>
+    <string name="manual_sender_placeholder">e.g. AD-SBIINB-T or +919000010001</string>
+    <string name="manual_message_label">Paste message text</string>
+    <string name="manual_message_placeholder">Paste SMS, WhatsApp, or email text here…</string>
+    <string name="manual_analyzing">Analyzing on-device…</string>
+    <string name="manual_submit">Check for scam signals</string>
+
+    <!-- Screenshot OCR -->
+    <string name="ocr_title">Screenshot OCR scan</string>
+    <string name="ocr_privacy_note">Uses on-device ML Kit OCR (Latin + Devanagari). Images never leave your phone. Review and edit the extracted text before scanning.</string>
+    <string name="ocr_pick_button">Pick screenshot from gallery</string>
+    <string name="ocr_loading">Reading Latin &amp; Devanagari text on-device…</string>
+    <string name="ocr_pick_another">Pick another image</string>
+    <string name="ocr_text_label">Extracted text (editable)</string>
+    <string name="ocr_scanning">Scanning…</string>
+    <string name="ocr_scan_button">Scan extracted text</string>
+
+    <!-- Link Checker & Network Disclosures -->
+    <string name="link_title">Link checker</string>
+    <string name="link_input_label">Enter URL or domain</string>
+    <string name="link_input_placeholder">e.g. https://sbi-kyc-verify.example or bit.ly/…</string>
+    <string name="link_checking">Inspecting link…</string>
+    <string name="link_check_button">Check link</string>
+    <string name="link_loading">Checking lookalikes, Punycode, and redirects…</string>
+    <string name="link_summary_online">Host: %1$s • Live redirect/TLS check completed</string>
+    <string name="link_summary_offline">Host: %1$s • Offline check only</string>
+    <string name="link_redirects_header">Redirect chain (%1$d hop(s))</string>
+    <string name="link_tls_header">HTTPS certificate details</string>
+    <string name="link_tls_subject">Subject CN: %1$s</string>
+    <string name="link_tls_issuer">Issuer CN: %1$s</string>
+    <string name="link_tls_expired">Status: Expired or not yet valid</string>
+    <string name="link_tls_valid">Status: Valid window (HTTPS alone does not prove safety)</string>
+    <string name="link_reasons_header">Reasons</string>
+    <string name="net_live_link_title">Live link inspection (optional)</string>
+    <string name="net_live_link_disclosure">When enabled, AEGISES connects directly from your phone to the link\'s host using a HEAD/TLS request to inspect redirects and the HTTPS certificate. Only the URL you choose to inspect leaves your phone. No AEGISES server, account, or message text is ever sent.</string>
+    <string name="net_rule_update_title">Rule list updates (optional)</string>
+    <string name="net_rule_update_disclosure">When enabled, AEGISES checks for updated known Indian sender headers and scam rules. No personal data, messages, or device identifiers are transmitted.</string>
+
+    <!-- Threat Result Screen -->
+    <string name="result_title">Threat analysis</string>
+    <string name="result_loading">Loading scan details…</string>
+    <string name="result_source">Source: %1$s</string>
+    <string name="result_sender"> • Sender: %1$s</string>
+    <string name="result_strong_override"> • Strong evidence override</string>
+    <string name="result_simulated_note"> • Simulated test record</string>
+    <string name="result_why_header">Why AEGISES rated this %1$s</string>
+    <string name="result_preview_header">Scanned preview</string>
+    <string name="result_next_header">What to do next</string>
+    <string name="result_actions_header">Actions &amp; local feedback</string>
+    <string name="result_trust_sender">Trust sender \'%1$s\' locally</string>
+    <string name="result_emergency_btn">Emergency Help &amp; 1930 Helpline</string>
+
+    <!-- Apps Tab & Sub-screens -->
+    <string name="filter_app_all">All</string>
+    <string name="filter_app_high_risk">Needs review</string>
+    <string name="filter_app_sideloaded">Sideloaded</string>
+    <string name="filter_app_unusual_perms">Unusual permissions</string>
+    <string name="apps_audited_count">%1$d installed apps audited</string>
+    <string name="apps_baseline_label">Baseline: AEGISES Curated Category Profiles (2026-12-26)</string>
+    <string name="apps_rescan_cd">Rescan installed apps</string>
+    <string name="apps_btn_scan_apk">Scan APK</string>
+    <string name="apps_btn_behaviour">Behaviour</string>
+    <string name="apps_btn_perm_history">Permission history over time</string>
+    <string name="apps_include_system">Include pre-installed system apps</string>
+    <string name="apps_scanning">Checking installed apps, certificates, and native libraries…</string>
+    <string name="apps_empty_title">No apps match this filter</string>
+    <string name="apps_empty_desc">Try switching to All apps or include system apps to inspect pre-installed packages.</string>
+    <string name="apps_show_all">Show all apps</string>
+    <string name="apps_row_meta">%1$s • API %2$d • %3$s</string>
+
+    <string name="app_detail_loading">Loading app security details…</string>
+    <string name="app_detail_summary">%1$s v%2$s • %3$s</string>
+    <string name="app_detail_open_settings">Open Android App Settings (permissions / uninstall)</string>
+    <string name="app_detail_findings">Findings &amp; evidence</string>
+    <string name="app_detail_tech_header">Technical profile</string>
+    <string name="app_detail_installer">Installer: %1$s</string>
+    <string name="app_detail_sdk">Target SDK: %1$d (Min SDK: %2$d)</string>
+    <string name="app_detail_exported">Exported components: %1$d</string>
+    <string name="app_detail_baseline">Category baseline: %1$s (%2$s, %3$s)</string>
+    <string name="app_detail_cert">Signing cert SHA-256: %1$s…</string>
+    <string name="app_detail_native_libs">Native libraries (.so): %1$s</string>
+    <string name="app_detail_mining">Mining indicators: %1$s</string>
+
+    <string name="apk_title">Safe APK file scanner</string>
+    <string name="apk_description">Inspects APK files statically without executing them. Protected by 150 MB size limit, ZIP bomb guards, and path-traversal checks.</string>
+    <string name="apk_pick_button">Select APK file to inspect</string>
+    <string name="apk_loading">Inspecting APK archive safely…</string>
+    <string name="apk_summary">%1$s (%2$d KB • %3$d ZIP entries)</string>
+
+    <string name="perm_hist_title">Permission history</string>
+    <string name="perm_hist_empty_title">No permission changes recorded yet</string>
+    <string name="perm_hist_empty_desc">AEGISES compares snapshots each time you scan apps. When an app gains or loses sensitive permissions or changes risk score, it appears here with a direct link to Android Settings.</string>
+    <string name="perm_hist_scan_now">Scan apps now</string>
+    <string name="perm_hist_risk_change">%1$s • Risk %2$d → %3$d</string>
+    <string name="perm_hist_tap_settings">%1$s • Tap to open Android App Settings</string>
+
+    <string name="behav_title">Behaviour &amp; mining monitor</string>
+    <string name="behav_card_title">Evidence-based anomaly detection</string>
+    <string name="behav_card_desc">Signals here indicate suspicious activity with evidence — never proof of malware. Local VPN inspects DNS domain names only (no traffic decryption).</string>
+    <string name="behav_status_line">Local VPN: %1$s • Shizuku: %2$s</string>
+    <string name="behav_checking">Checking…</string>
+    <string name="behav_run_now">Run check now</string>
+    <string name="behav_advanced_setup">Advanced setup</string>
+    <string name="behav_usage_title">Usage access not granted</string>
+    <string name="behav_usage_rationale">Grant Usage Access in Android Settings so Basic mode can check 24-hour data spikes and background activity on-device.</string>
+    <string name="behav_usage_action">Open Usage Access Settings</string>
+    <string name="behav_signals_header">Observed signals (%1$d)</string>
+    <string name="behav_empty_title">No suspicious behaviour observed</string>
+    <string name="behav_empty_desc">Run a check or enable Local VPN / Shizuku in Advanced Setup to monitor DNS lookups, CPU spikes, and sensitive sensor access.</string>
+    <string name="behav_domains_header">Contacted domains via Local VPN (%1$d)</string>
+    <string name="behav_domain_meta">%1$s • %2$d lookup(s)</string>
+
+    <!-- Shizuku Status Labels -->
+    <string name="shizuku_status_not_installed">Shizuku not installed (Basic mode active)</string>
+    <string name="shizuku_status_stopped">Shizuku stopped (Basic mode fallback active)</string>
+    <string name="shizuku_status_permission">Shizuku running — tap to grant permission</string>
+    <string name="shizuku_status_ready">Shizuku UserService active</string>
+    <string name="shizuku_badge_not_installed">Not installed</string>
+    <string name="shizuku_badge_stopped">Stopped</string>
+    <string name="shizuku_badge_permission">Permission required</string>
+    <string name="shizuku_badge_ready">Ready</string>
+
+    <!-- History & Weekly Report -->
+    <string name="filter_history_all">All</string>
+    <string name="filter_history_likely_scam">Likely scam</string>
+    <string name="filter_history_suspicious">Suspicious</string>
+    <string name="filter_history_spam">Spam</string>
+    <string name="filter_history_low_risk">Low risk</string>
+    <string name="filter_history_simulated">Simulated</string>
+    <string name="history_clear_title">Clear scan history?</string>
+    <string name="history_clear_body">This permanently deletes all saved scan records from AEGISES\'s encrypted database on this device.</string>
+    <string name="history_clear_confirm">Clear all</string>
+    <string name="history_weekly_btn">Weekly report</string>
+    <string name="history_clear_cd">Clear all history</string>
+    <string name="history_clear_simulated">Clear simulated data (%1$d)</string>
+    <string name="history_empty_title">No scan history yet</string>
+    <string name="history_empty_filtered_title">No matching records</string>
+    <string name="history_empty_desc">Every message, screenshot, link, SMS, or notification scan is stored privately in an encrypted on-device database.</string>
+    <string name="history_empty_filtered_desc">No scans matched the \'%1$s\' filter.</string>
+    <string name="history_empty_scan_action">Scan a message</string>
+    <string name="history_empty_show_all">Show all</string>
+    <string name="history_delete_record_cd">Delete scan record</string>
+
+    <string name="weekly_title">Weekly protection report</string>
+    <string name="weekly_loading">Summarizing the last 7 days…</string>
+    <string name="weekly_card_title">Last 7 days (real local data only)</string>
+    <string name="weekly_total">Total scans: %1$d</string>
+    <string name="weekly_likely_scam">Likely scam: %1$d</string>
+    <string name="weekly_suspicious">Suspicious: %1$d</string>
+    <string name="weekly_spam">Spam: %1$d</string>
+    <string name="weekly_low_risk">Low risk: %1$d</string>
+    <string name="weekly_clusters">Linked fraud patterns (no double counting): %1$d</string>
+    <string name="weekly_top_reasons">Most frequent warning triggers</string>
+
+    <!-- Offline Assistant & Emergency Help -->
+    <string name="assistant_title">Offline safety guide</string>
     <string name="assistant_badge">Rule-based offline guide (not AI)</string>
+    <string name="assistant_query_label">Ask about a scam (English / Hindi / Hinglish)</string>
+    <string name="assistant_query_placeholder">e.g. UPI refund PIN, fake KYC, digital arrest…</string>
+    <string name="assistant_search_cd">Search safety guide</string>
+    <string name="assistant_emergency_btn">Need urgent help? Open Emergency 1930</string>
+    <string name="assistant_topics_header">Common Indian scam topics</string>
 
+    <string name="emergency_title">Emergency fraud help (India)</string>
+    <string name="emergency_golden_title">Act within the Golden Hour</string>
+    <string name="emergency_golden_desc">Reporting financial cyber fraud quickly to 1930 helps banks freeze transferred funds before they are withdrawn.</string>
+    <string name="emergency_call_1930">Call 1930 National Cybercrime Helpline</string>
+    <string name="emergency_open_portal">Report on cybercrime.gov.in</string>
+    <string name="emergency_paid_title">If you already paid or shared OTP / UPI PIN</string>
+    <string name="emergency_paid_step_1">Call 1930 immediately with the transaction UTR / Reference ID, exact amount, time, and recipient UPI ID or bank account.</string>
+    <string name="emergency_paid_step_2">File a complaint on cybercrime.gov.in and save the acknowledgement number.</string>
+    <string name="emergency_paid_step_3">Call your bank\'s official fraud desk (number on the back of your card) to block cards, UPI, or netbanking.</string>
+    <string name="emergency_paid_step_4">Take screenshots of the scam message, caller number, and payment receipt before deleting anything.</string>
+    <string name="emergency_clicked_title">If you clicked a suspicious link or installed an APK</string>
+    <string name="emergency_clicked_step_1">Switch on Airplane Mode immediately if you installed an unknown APK or screen-sharing app.</string>
+    <string name="emergency_clicked_step_2">Uninstall the unknown app in Android Settings → Apps, and check Settings → Accessibility &amp; Device Admin apps for unauthorized entries.</string>
+    <string name="emergency_clicked_step_3">From a separate clean device, change passwords for your email, bank, and UPI apps.</string>
+    <string name="emergency_clicked_step_4">Do not call any \'customer care\' numbers found inside the suspicious message.</string>
+
+    <!-- Settings & Advanced Mode -->
     <string name="settings_title">Settings</string>
     <string name="settings_language">Language</string>
     <string name="settings_theme">Theme</string>
     <string name="settings_privacy">Privacy &amp; network</string>
     <string name="settings_advanced">Advanced mode</string>
     <string name="settings_delete_all">Delete all AEGISES data</string>
+    <string name="settings_delete_dialog_title">Delete all AEGISES data?</string>
+    <string name="settings_delete_dialog_body">This permanently deletes all scan history, app audit snapshots, permission history, contacted domains, trusted senders, and preferences stored on this phone.</string>
+    <string name="settings_delete_confirm">Delete everything</string>
+    <string name="settings_deleted_banner">All AEGISES history, trusted senders, app snapshots, and settings were deleted.</string>
+    <string name="settings_appearance_header">Appearance &amp; language</string>
+    <string name="settings_lang_en">English</string>
+    <string name="settings_lang_hi">हिन्दी (Hindi)</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_perms_header">Permissions &amp; protection</string>
+    <string name="settings_auto_sms_title">Automatic SMS scanning</string>
+    <string name="settings_auto_sms_desc">Scan incoming SMS locally on-device</string>
+    <string name="settings_default_sms_title">Default SMS app</string>
+    <string name="settings_default_sms_on">AEGISES is your default SMS app</string>
+    <string name="settings_default_sms_off">Optional full protected inbox &amp; MMS</string>
+    <string name="settings_set_default">Set default</string>
+    <string name="settings_notif_title">Notification listener (WhatsApp &amp; apps)</string>
+    <string name="settings_notif_on">Granted — scanning selected apps below</string>
+    <string name="settings_notif_off">Off — grant to inspect incoming alerts</string>
+    <string name="settings_manage">Manage</string>
+    <string name="settings_enable">Enable</string>
+    <string name="settings_monitored_apps_header">Monitored notification apps</string>
+    <string name="settings_privacy_header">Privacy &amp; network controls</string>
+    <string name="settings_privacy_statement">AEGISES has no backend, accounts, ads, or analytics. Storage is encrypted with SQLCipher using an Android Keystore key, and sensitive data is excluded from backups.</string>
+    <string name="settings_advanced_header">Advanced mode (optional)</string>
+    <string name="settings_advanced_row_title">Local VPN &amp; Shizuku setup</string>
+    <string name="settings_advanced_row_cd">Open Advanced mode setup</string>
+    <string name="settings_trusted_header">Local trusted senders (%1$d)</string>
+    <string name="settings_remove_trusted_cd">Remove trusted sender</string>
+    <string name="settings_data_reset_header">Data reset</string>
+    <string name="settings_debug_tools_header">Developer &amp; debug tools</string>
+    <string name="settings_sms_lab_title">SMS Lab (Debug simulator)</string>
+    <string name="settings_sms_lab_desc">Test 44 Indian SMS samples through the real incoming SMS pipeline</string>
+
+    <string name="adv_title">Advanced mode setup</string>
+    <string name="adv_enable_title">Enable Advanced mode</string>
+    <string name="adv_enable_desc">Optional power-user monitoring. Basic mode continues working normally if Shizuku stops or you disable the local VPN.</string>
+    <string name="adv_vpn_title">1. Local DNS Domain Monitor</string>
+    <string name="adv_vpn_desc">Uses Android\'s local VpnService to observe DNS domain lookups on-device and flag suspicious mining pools or Punycode domains. No traffic is decrypted and nothing leaves your phone to AEGISES.</string>
+    <string name="adv_vpn_stop">Stop Local VPN</string>
+    <string name="adv_vpn_start">Start Local VPN Monitor</string>
+    <string name="adv_shizuku_title">2. Shizuku (CPU &amp; Sensor Checks)</string>
+    <string name="adv_shizuku_status_prefix">Status: %1$s</string>
+    <string name="adv_shizuku_guide">Guided setup:\n1. Install the open-source Shizuku app and start it via Wireless Debugging (no root required).\n2. Tap \'Check / Authorize\' below to bind AEGISES\'s read-only Shizuku UserService.\n3. If Shizuku stops after a reboot, AEGISES falls back cleanly to Basic mode.</string>
+    <string name="adv_shizuku_check_btn">Check / Authorize</string>
+
+    <!-- SMS Lab (Debug Builds Only) -->
+    <string name="sms_lab_title">SMS Lab</string>
+    <string name="sms_lab_debug_badge">Debug SMS Simulator</string>
+    <string name="sms_lab_description">Sends synthetic messages with made-up names, numbers, and .example/.test links through the exact same IncomingSmsProcessor used by real incoming SMS (header check, rules, ML, link check, encrypted DB save, and threat notification). Simulated records are tagged and excluded from inbox &amp; stats.</string>
+    <string name="sms_lab_pass_count">Pass: %1$d</string>
+    <string name="sms_lab_fail_count">Fail: %1$d</string>
+    <string name="sms_lab_saved_count">%1$d simulated saved</string>
+    <string name="sms_lab_send_all">Send all (%1$d)</string>
+    <string name="sms_lab_clear_simulated">Clear simulated data</string>
+    <string name="sms_lab_custom_section">Send custom simulated SMS</string>
+    <string name="sms_lab_custom_sender">Sender ID or phone number</string>
+    <string name="sms_lab_custom_message">Simulated SMS body</string>
+    <string name="sms_lab_send_custom">Send custom simulated SMS</string>
+    <string name="sms_lab_actual_label">Actual: %1$s (%2$d/100)</string>
+    <string name="sms_lab_samples_section">Built-in test samples (%1$d)</string>
+    <string name="sms_lab_send_one">Send</string>
+    <string name="sms_lab_expected_header">Expected</string>
+    <string name="sms_lab_actual_header">Actual</string>
+    <string name="sms_lab_not_run">Not run</string>
+    <string name="sms_lab_pass">PASS</string>
+    <string name="sms_lab_fail">FAIL</string>
 </resources>

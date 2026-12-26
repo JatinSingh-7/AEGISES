@@ -43,7 +43,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.aegises.app.R
 import com.aegises.app.core.designsystem.AegisesSpacing
 import com.aegises.app.core.designsystem.SectionHeader
 import com.aegises.app.core.designsystem.SemanticBadge
@@ -63,10 +65,10 @@ fun OfflineAssistantScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Offline safety guide") },
+                title = { Text(stringResource(R.string.assistant_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.cd_back))
                     }
                 },
             )
@@ -81,7 +83,7 @@ fun OfflineAssistantScreen(
         ) {
             item {
                 SemanticBadge(
-                    label = answer.isRuleBasedNotice,
+                    label = stringResource(R.string.assistant_badge),
                     tone = SemanticTone.INFO,
                 )
             }
@@ -94,8 +96,8 @@ fun OfflineAssistantScreen(
                     OutlinedTextField(
                         value = query,
                         onValueChange = { query = it },
-                        label = { Text("Ask about a scam (English / Hindi / Hinglish)") },
-                        placeholder = { Text("e.g. UPI refund PIN, fake KYC, digital arrest...") },
+                        label = { Text(stringResource(R.string.assistant_query_label)) },
+                        placeholder = { Text(stringResource(R.string.assistant_query_placeholder)) },
                         singleLine = true,
                         modifier = Modifier.weight(1f),
                     )
@@ -103,7 +105,7 @@ fun OfflineAssistantScreen(
                         onClick = { answer = engine.answer(query) },
                         modifier = Modifier.defaultMinSize(minHeight = 56.dp),
                     ) {
-                        Icon(Icons.Outlined.Search, contentDescription = "Search safety guide")
+                        Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.assistant_search_cd))
                     }
                 }
             }
@@ -144,11 +146,11 @@ fun OfflineAssistantScreen(
                 ) {
                     Icon(Icons.Outlined.LocalPhone, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
-                    Text("Need urgent help? Open Emergency 1930")
+                    Text(stringResource(R.string.assistant_emergency_btn))
                 }
             }
 
-            item { SectionHeader(title = "Common Indian scam topics") }
+            item { SectionHeader(title = stringResource(R.string.assistant_topics_header)) }
             items(OfflineAssistantEngine.TOPICS, key = { it.id }) { topic ->
                 Surface(
                     modifier = Modifier
@@ -184,10 +186,10 @@ fun EmergencyHelpScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Emergency fraud help (India)") },
+                title = { Text(stringResource(R.string.emergency_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.cd_back))
                     }
                 },
             )
@@ -210,12 +212,12 @@ fun EmergencyHelpScreen(
                         verticalArrangement = Arrangement.spacedBy(AegisesSpacing.sm),
                     ) {
                         Text(
-                            text = "Act within the Golden Hour",
+                            text = stringResource(R.string.emergency_golden_title),
                             style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.onErrorContainer,
                         )
                         Text(
-                            text = "Reporting financial cyber fraud quickly to 1930 helps banks freeze transferred funds before they are withdrawn.",
+                            text = stringResource(R.string.emergency_golden_desc),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onErrorContainer,
                         )
@@ -234,7 +236,7 @@ fun EmergencyHelpScreen(
                         ) {
                             Icon(Icons.Outlined.LocalPhone, contentDescription = null)
                             Spacer(Modifier.width(8.dp))
-                            Text("Call 1930 National Cybercrime Helpline")
+                            Text(stringResource(R.string.emergency_call_1930))
                         }
                         OutlinedButton(
                             onClick = {
@@ -251,7 +253,7 @@ fun EmergencyHelpScreen(
                         ) {
                             Icon(Icons.Outlined.OpenInBrowser, contentDescription = null)
                             Spacer(Modifier.width(8.dp))
-                            Text("Report on cybercrime.gov.in")
+                            Text(stringResource(R.string.emergency_open_portal))
                         }
                     }
                 }
@@ -259,24 +261,24 @@ fun EmergencyHelpScreen(
 
             item {
                 EmergencyChecklistCard(
-                    title = "If you already paid or shared OTP / UPI PIN",
+                    title = stringResource(R.string.emergency_paid_title),
                     steps = listOf(
-                        "Call 1930 immediately with the transaction UTR / Reference ID, exact amount, time, and recipient UPI ID or bank account.",
-                        "File a complaint on cybercrime.gov.in and save the acknowledgement number.",
-                        "Call your bank's official fraud desk (number on the back of your card) to block cards, UPI, or netbanking.",
-                        "Take screenshots of the scam message, caller number, and payment receipt before deleting anything.",
+                        stringResource(R.string.emergency_paid_step_1),
+                        stringResource(R.string.emergency_paid_step_2),
+                        stringResource(R.string.emergency_paid_step_3),
+                        stringResource(R.string.emergency_paid_step_4),
                     ),
                 )
             }
 
             item {
                 EmergencyChecklistCard(
-                    title = "If you clicked a suspicious link or installed an APK",
+                    title = stringResource(R.string.emergency_clicked_title),
                     steps = listOf(
-                        "Switch on Airplane Mode immediately if you installed an unknown APK or screen-sharing app.",
-                        "Uninstall the unknown app in Android Settings -> Apps, and check Settings -> Accessibility & Device Admin apps for unauthorized entries.",
-                        "From a separate clean device, change passwords for your email, bank, and UPI apps.",
-                        "Do not call any 'customer care' numbers found inside the suspicious message.",
+                        stringResource(R.string.emergency_clicked_step_1),
+                        stringResource(R.string.emergency_clicked_step_2),
+                        stringResource(R.string.emergency_clicked_step_3),
+                        stringResource(R.string.emergency_clicked_step_4),
                     ),
                 )
             }

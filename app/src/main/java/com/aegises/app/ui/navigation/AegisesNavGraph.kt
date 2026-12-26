@@ -31,6 +31,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.aegises.app.BuildConfig
 import com.aegises.app.R
 import com.aegises.app.ui.apps.ApkScannerScreen
 import com.aegises.app.ui.apps.AppDetailScreen
@@ -56,6 +57,8 @@ import com.aegises.app.ui.messages.ThreatResultScreen
 import com.aegises.app.ui.settings.AdvancedModeSetupScreen
 import com.aegises.app.ui.settings.SettingsTabScreen
 import com.aegises.app.ui.settings.SettingsViewModel
+import com.aegises.app.ui.smslab.SmsLabScreen
+import com.aegises.app.ui.smslab.SmsLabViewModel
 
 data class TopLevelDestination(
     val route: String,
@@ -134,12 +137,12 @@ fun AegisesAppShell(
         topBar = {
             if (isTopLevel) {
                 val title = when (currentRoute) {
-                    "home" -> "AEGISES"
+                    "home" -> stringResource(R.string.app_name)
                     "messages" -> stringResource(R.string.nav_messages)
                     "apps" -> stringResource(R.string.nav_apps)
                     "history" -> stringResource(R.string.nav_history)
                     "settings" -> stringResource(R.string.nav_settings)
-                    else -> "AEGISES"
+                    else -> stringResource(R.string.app_name)
                 }
                 TopAppBar(
                     title = { Text(title, style = MaterialTheme.typography.titleLarge) },
@@ -346,6 +349,17 @@ fun AegisesAppShell(
                     viewModel = historyViewModel,
                     onBack = { navController.popBackStack() },
                 )
+            }
+
+            if (BuildConfig.DEBUG) {
+                composable("sms_lab") {
+                    val smsLabViewModel: SmsLabViewModel = hiltViewModel()
+                    SmsLabScreen(
+                        viewModel = smsLabViewModel,
+                        onBack = { navController.popBackStack() },
+                        onOpenScanResult = { scanId -> navController.navigate("scan_result/$scanId") },
+                    )
+                }
             }
         }
     }

@@ -41,14 +41,26 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aegises.app.R
 import com.aegises.app.core.designsystem.AegisesEmptyState
 import com.aegises.app.core.designsystem.AegisesLoadingState
 import com.aegises.app.core.designsystem.AegisesSpacing
 import com.aegises.app.core.designsystem.OfflineStatusBanner
 import com.aegises.app.core.designsystem.SectionHeader
 import com.aegises.app.ui.home.AlertListRow
+
+@Composable
+private fun historyFilterLabel(filter: HistoryFilter): String = when (filter) {
+    HistoryFilter.ALL -> stringResource(R.string.filter_history_all)
+    HistoryFilter.LIKELY_SCAM -> stringResource(R.string.filter_history_likely_scam)
+    HistoryFilter.SUSPICIOUS -> stringResource(R.string.filter_history_suspicious)
+    HistoryFilter.SPAM -> stringResource(R.string.filter_history_spam)
+    HistoryFilter.LOW_RISK -> stringResource(R.string.filter_history_low_risk)
+    HistoryFilter.SIMULATED -> stringResource(R.string.filter_history_simulated)
+}
 
 @Composable
 fun HistoryTabScreen(
@@ -63,18 +75,18 @@ fun HistoryTabScreen(
     if (showClearDialog) {
         AlertDialog(
             onDismissRequest = { showClearDialog = false },
-            title = { Text("Clear scan history?") },
-            text = { Text("This permanently deletes all saved scan records from AEGISES's encrypted database on this device.") },
+            title = { Text(stringResource(R.string.history_clear_title)) },
+            text = { Text(stringResource(R.string.history_clear_body)) },
             confirmButton = {
                 TextButton(
                     onClick = {
                         viewModel.clearAllHistory()
                         showClearDialog = false
                     },
-                ) { Text("Clear all", color = MaterialTheme.colorScheme.error) }
+                ) { Text(stringResource(R.string.history_clear_confirm), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
-                TextButton(onClick = { showClearDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showClearDialog = false }) { Text(stringResource(R.string.common_cancel)) }
             },
         )
     }
@@ -106,17 +118,32 @@ fun HistoryTabScreen(
                 ) {
                     Icon(Icons.Outlined.Assessment, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
-                    Text("Weekly report")
+                    Text(stringResource(R.string.history_weekly_btn))
                 }
                 if (state.totalCount > 0) {
                     OutlinedButton(
                         onClick = { showClearDialog = true },
                         modifier = Modifier.defaultMinSize(minHeight = AegisesSpacing.minTouchTarget),
                     ) {
-                        Icon(Icons.Outlined.DeleteSweep, contentDescription = "Clear all history")
+                        Icon(Icons.Outlined.DeleteSweep, contentDescription = stringResource(R.string.history_clear_cd))
                         Spacer(Modifier.width(6.dp))
-                        Text("Clear")
+                        Text(stringResource(R.string.common_clear))
                     }
+                }
+            }
+        }
+
+        if (state.simulatedCount > 0) {
+            item {
+                OutlinedButton(
+                    onClick = { viewModel.clearSimulatedHistory() },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .defaultMinSize(minHeight = AegisesSpacing.minTouchTarget),
+                ) {
+                    Icon(Icons.Outlined.DeleteSweep, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.history_clear_simulated, state.simulatedCount))
                 }
             }
         }
@@ -132,7 +159,7 @@ fun HistoryTabScreen(
                     FilterChip(
                         selected = state.filter == f,
                         onClick = { viewModel.setFilter(f) },
-                        label = { Text(f.label) },
+                        label = { Text(historyFilterLabel(f)) },
                         modifier = Modifier.defaultMinSize(minHeight = AegisesSpacing.minTouchTarget),
                     )
                 }
@@ -141,15 +168,16 @@ fun HistoryTabScreen(
 
         if (state.items.isEmpty()) {
             item {
+                val activeFilterLabel = historyFilterLabel(state.filter)
                 AegisesEmptyState(
-                    title = if (state.totalCount == 0) "No scan history yet" else "No matching records",
+                    title = stringResource(if (state.totalCount == 0) R.string.history_empty_title else R.string.history_empty_filtered_title),
                     description = if (state.totalCount == 0) {
-                        "Every message, screenshot, link, SMS, or notification scan is stored privately in an encrypted on-device database."
+                        stringResource(R.string.history_empty_desc)
                     } else {
-                        "No scans matched the '${state.filter.label}' filter."
+                        stringResource(R.string.history_empty_filtered_desc, activeFilterLabel)
                     },
                     icon = Icons.Outlined.History,
-                    actionLabel = if (state.totalCount == 0) "Scan a message" else "Show all",
+                    actionLabel = stringResource(if (state.totalCount == 0) R.string.history_empty_scan_action else R.string.history_empty_show_all),
                     onAction = {
                         if (state.totalCount == 0) onNavigate("manual_scan")
                         else viewModel.setFilter(HistoryFilter.ALL)
@@ -173,7 +201,7 @@ fun HistoryTabScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.DeleteOutline,
-                            contentDescription = "Delete scan record",
+                            contentDescription = stringResource(R.string.history_delete_record_cd),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -195,10 +223,10 @@ fun WeeklyReportScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Weekly protection report") },
+                title = { Text(stringResource(R.string.weekly_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.cd_back))
                     }
                 },
             )
@@ -206,7 +234,7 @@ fun WeeklyReportScreen(
     ) { padding ->
         val report = state.weeklyReport
         if (report == null) {
-            AegisesLoadingState("Summarizing the last 7 days...", modifier = Modifier.padding(padding))
+            AegisesLoadingState(stringResource(R.string.weekly_loading), modifier = Modifier.padding(padding))
             return@Scaffold
         }
 
@@ -227,19 +255,19 @@ fun WeeklyReportScreen(
                         modifier = Modifier.padding(AegisesSpacing.lg),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Text("Last 7 days (real local data only)", style = MaterialTheme.typography.titleMedium)
-                        Text("Total scans: ${report.totalScans}", style = MaterialTheme.typography.bodyLarge)
-                        Text("Likely scam: ${report.likelyScamCount}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
-                        Text("Suspicious: ${report.suspiciousCount}", style = MaterialTheme.typography.bodyMedium)
-                        Text("Spam: ${report.spamCount}", style = MaterialTheme.typography.bodyMedium)
-                        Text("Low risk: ${report.lowRiskCount}", style = MaterialTheme.typography.bodyMedium)
-                        Text("Linked fraud patterns (no double counting): ${report.fraudClustersCount}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.weekly_card_title), style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.weekly_total, report.totalScans), style = MaterialTheme.typography.bodyLarge)
+                        Text(stringResource(R.string.weekly_likely_scam, report.likelyScamCount), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                        Text(stringResource(R.string.weekly_suspicious, report.suspiciousCount), style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.weekly_spam, report.spamCount), style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.weekly_low_risk, report.lowRiskCount), style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.weekly_clusters, report.fraudClustersCount), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
 
             if (report.topReasons.isNotEmpty()) {
-                item { SectionHeader(title = "Most frequent warning triggers") }
+                item { SectionHeader(title = stringResource(R.string.weekly_top_reasons)) }
                 items(report.topReasons) { (reasonTitle, count) ->
                     Surface(
                         shape = MaterialTheme.shapes.medium,

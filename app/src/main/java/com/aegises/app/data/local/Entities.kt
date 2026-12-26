@@ -6,7 +6,7 @@ import androidx.room.PrimaryKey
 
 @Entity(
     tableName = "scan_records",
-    indices = [Index("timestampMs"), Index("verdict"), Index("source")],
+    indices = [Index("timestampMs"), Index("verdict"), Index("source"), Index("isSimulated")],
 )
 data class ScanRecordEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -23,6 +23,7 @@ data class ScanRecordEntity(
     val recommendedActionsJson: String,
     val strongEvidenceOverride: Boolean,
     val userFeedback: String? = null, // SAFE, SCAM, null
+    val isSimulated: Boolean = false,
 )
 
 @Entity(tableName = "trusted_senders")

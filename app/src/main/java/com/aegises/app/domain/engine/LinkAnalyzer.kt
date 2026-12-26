@@ -37,7 +37,7 @@ class LinkAnalyzer {
 
     companion object {
         private val URL_EXTRACT_REGEX = Regex(
-            "(?:https?://[^\\s<>\"'\\])]+|www\\.[^\\s<>\"'\\])]+|\\b(?:[a-z0-9-]+\\.)+(?:in|com|org|net|gov\\.in|co\\.in|nic\\.in|xyz|top|tk|ml|ga|cf|gq|click|site|online|shop|vip|ly|cc|co|io|info|biz|me|app|apk)(?:/[^\\s<>\"'\\])]*)?)",
+            "(?:https?://[^\\s<>\"'\\])]+|www\\.[^\\s<>\"'\\])]+|\\b(?:[a-z0-9-]+\\.)+(?:in|com|org|net|gov\\.in|co\\.in|nic\\.in|example|test|xyz|top|tk|ml|ga|cf|gq|click|site|online|shop|vip|ly|cc|co|io|info|biz|me|app|apk)(?:/[^\\s<>\"'\\])]*)?)",
             RegexOption.IGNORE_CASE,
         )
 

@@ -14,7 +14,9 @@ import com.aegises.app.domain.model.ScanSource
 import com.aegises.app.domain.model.SmsMessageItem
 import com.aegises.app.domain.model.SmsThreadSummary
 import com.aegises.app.service.ocr.ScreenshotOcrEngine
+import com.aegises.app.service.sms.IncomingSmsProcessor
 import com.aegises.app.service.sms.SmsManagerHelper
+import com.aegises.app.service.sms.SmsProtectionStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -31,6 +33,7 @@ data class MessagesUiState(
     val threads: List<SmsThreadSummary> = emptyList(),
     val isDefaultSmsApp: Boolean = false,
     val hasSmsPermission: Boolean = false,
+    val protectionStatus: SmsProtectionStatus? = null,
     val activeThreadMessages: List<SmsMessageItem> = emptyList(),
     val isSendingSms: Boolean = false,
     val smsStatusMessage: String? = null,
@@ -51,6 +54,7 @@ class MessagesViewModel @Inject constructor(
     private val linkAnalyzer: LinkAnalyzer,
     private val ocrEngine: ScreenshotOcrEngine,
     val smsHelper: SmsManagerHelper,
+    private val incomingSmsProcessor: IncomingSmsProcessor,
     private val settingsDataStore: SettingsDataStore,
     connectivityObserver: ConnectivityObserver,
 ) : ViewModel() {
@@ -70,16 +74,32 @@ class MessagesViewModel @Inject constructor(
 
     init {
         refreshInbox()
+        viewModelScope.launch {
+            incomingSmsProcessor.smsProcessedEvents.collect {
+                refreshInbox()
+            }
+        }
     }
 
     fun refreshInbox() {
         viewModelScope.launch {
-            val isDefault = smsHelper.isDefaultSmsApp()
-            val hasPerm = smsHelper.hasReadSmsPermission()
-            _uiState.update { it.copy(isLoadingThreads = hasPerm, isDefaultSmsApp = isDefault, hasSmsPermission = hasPerm, error = null) }
+            val settings = settingsDataStore.settingsFlow.first()
+            val status = smsHelper.evaluateProtectionStatus(settings.smsAutoScanEnabled)
+            val isDefault = status.isDefaultSmsApp
+            val hasPerm = status.hasReadSmsPermission
+            _uiState.update {
+                it.copy(
+                    isLoadingThreads = hasPerm,
+                    isDefaultSmsApp = isDefault,
+                    hasSmsPermission = hasPerm,
+                    protectionStatus = status,
+                    error = null,
+                )
+            }
             if (!hasPerm) return@launch
 
-            val recentScans = repository.observeAllScans().first()
+            // Real scans only so simulated SMS Lab entries never contaminate real SMS inbox badges
+            val recentScans = repository.observeRealScans().first()
             val verdictMap = recentScans
                 .filter { !it.sender.isNullOrBlank() }
                 .groupBy { it.sender!!.trim().lowercase() }
@@ -242,5 +262,12 @@ class MessagesViewModel @Inject constructor(
 
     fun clearStatusMessage() {
         _uiState.update { it.copy(smsStatusMessage = null, error = null) }
+    }
+
+    fun enableAutoScan() {
+        viewModelScope.launch {
+            settingsDataStore.setSmsAutoScanEnabled(true)
+            refreshInbox()
+        }
     }
 }

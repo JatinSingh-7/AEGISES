@@ -1,5 +1,6 @@
 package com.aegises.app.ui.home
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aegises.app.core.util.ConnectivityObserver
@@ -15,7 +16,6 @@ import com.aegises.app.service.notification.AegisesNotificationListener
 import com.aegises.app.service.sms.SmsManagerHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import android.content.Context
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -25,31 +25,38 @@ import javax.inject.Inject
 
 enum class SecurityStatusLevel { PROTECTED, ATTENTION, CRITICAL }
 
-data class RecommendedAction(
-    val title: String,
-    val description: String,
-    val buttonLabel: String,
-    val route: String,
-)
+enum class HomeStatusMode {
+    ACTIVE_SCAMS,
+    RISKY_APPS,
+    MANUAL_ONLY,
+    PROTECTED,
+}
+
+enum class HomeActionType {
+    REVIEW_SCAM,
+    REVIEW_APP,
+    FIRST_APP_AUDIT,
+    ENABLE_AUTO_ALERTS,
+    CHECK_NOW,
+}
 
 data class HomeUiState(
     val isLoading: Boolean = true,
     val isOnline: Boolean = true,
     val statusLevel: SecurityStatusLevel = SecurityStatusLevel.PROTECTED,
-    val statusHeadline: String = "On-device protection active",
-    val statusSubtitle: String = "All scans stay on your phone. No accounts or uploads.",
-    val nextAction: RecommendedAction = RecommendedAction(
-        title = "Scan a suspicious message or link",
-        description = "Paste an SMS, WhatsApp text, or screenshot to check for Indian KYC, UPI, or phishing scams.",
-        buttonLabel = "Paste message",
-        route = "manual_scan",
-    ),
+    val statusMode: HomeStatusMode = HomeStatusMode.PROTECTED,
+    val activeScamsCount: Int = 0,
+    val riskyAppsCount: Int = 0,
+    val actionType: HomeActionType = HomeActionType.CHECK_NOW,
+    val actionRoute: String = "manual_scan",
+    val actionDetailText: String? = null,
+    val actionAppName: String? = null,
     val recentAlerts: List<MessageScanResult> = emptyList(),
     val fraudClusters: List<FraudCluster> = emptyList(),
     val isDefaultSmsApp: Boolean = false,
     val hasSmsPermission: Boolean = false,
     val hasNotificationAccess: Boolean = false,
-    val riskyAppsCount: Int = 0,
+    val advancedModeEnabled: Boolean = false,
 )
 
 @HiltViewModel
@@ -65,7 +72,7 @@ class HomeViewModel @Inject constructor(
     private val refreshTick = MutableStateFlow(0)
 
     val uiState: StateFlow<HomeUiState> = combine(
-        repository.observeAllScans(),
+        repository.observeRealScans(),
         repository.observeAppAudits(),
         repository.observeContactedDomains(),
         connectivityObserver.isOnlineFlow,
@@ -82,7 +89,7 @@ class HomeViewModel @Inject constructor(
         val settings = arr[4] as UserSettings
 
         val isDefaultSms = smsHelper.isDefaultSmsApp()
-        val hasSms = smsHelper.hasReadSmsPermission()
+        val hasSms = smsHelper.hasReceiveSmsPermission()
         val hasNotif = AegisesNotificationListener.isNotificationAccessGranted(context)
 
         val suspiciousDomains = domains.filter { it.isSuspicious }.map { it.domain }
@@ -94,79 +101,61 @@ class HomeViewModel @Inject constructor(
         }
         val riskyApps = apps.filter { it.verdict.severityRank >= VerdictLevel.SUSPICIOUS.severityRank }
 
-        val (level, headline, subtitle) = when {
-            activeScams.isNotEmpty() -> Triple(
-                SecurityStatusLevel.CRITICAL,
-                "${activeScams.size} high-risk scam alert${if (activeScams.size > 1) "s" else ""}",
-                "Review the flagged message or link below. Never share OTPs or UPI PINs.",
-            )
-            riskyApps.isNotEmpty() -> Triple(
-                SecurityStatusLevel.ATTENTION,
-                if (riskyApps.size == 1) "1 app needs review" else "${riskyApps.size} apps need review",
-                "Inspect sideloaded or unusual permissions in the Apps tab.",
-            )
-            !hasSms && !hasNotif -> Triple(
-                SecurityStatusLevel.ATTENTION,
-                "Manual scanning ready",
-                "Grant SMS or Notification access for automatic scam alerts, or paste messages anytime.",
-            )
-            else -> Triple(
-                SecurityStatusLevel.PROTECTED,
-                "On-device protection active",
-                buildString {
-                    append(if (isDefaultSms) "Default SMS shield active" else if (hasSms) "SMS shield active" else "Manual scan ready")
-                    if (hasNotif) append(" • Notification shield on")
-                    if (settings.advancedModeEnabled) append(" • Advanced mode")
-                },
-            )
+        val (level, mode) = when {
+            activeScams.isNotEmpty() -> SecurityStatusLevel.CRITICAL to HomeStatusMode.ACTIVE_SCAMS
+            riskyApps.isNotEmpty() -> SecurityStatusLevel.ATTENTION to HomeStatusMode.RISKY_APPS
+            !hasSms && !hasNotif -> SecurityStatusLevel.ATTENTION to HomeStatusMode.MANUAL_ONLY
+            else -> SecurityStatusLevel.PROTECTED to HomeStatusMode.PROTECTED
         }
 
-        val nextAction = when {
-            activeScams.isNotEmpty() -> RecommendedAction(
-                title = "Review latest likely scam",
-                description = activeScams.first().reasons.firstOrNull()?.title ?: "High-risk scam indicators matched.",
-                buttonLabel = "View details",
-                route = "scan_result/${activeScams.first().id}",
-            )
-            riskyApps.isNotEmpty() -> RecommendedAction(
-                title = "Review ${riskyApps.first().appName}",
-                description = riskyApps.first().reasons.firstOrNull()?.title ?: "Unusual app signals found.",
-                buttonLabel = "Inspect apps",
-                route = "apps",
-            )
-            apps.isEmpty() -> RecommendedAction(
-                title = "Run your first installed-app audit",
-                description = "Check all installed apps for sideloading, debug signing, native libraries, and unusual permissions.",
-                buttonLabel = "Scan apps",
-                route = "apps",
-            )
-            !hasSms && !hasNotif -> RecommendedAction(
-                title = "Enable automatic SMS or WhatsApp alerts",
-                description = "Optional: grant SMS or Notification access so AEGISES warns you as scam messages arrive.",
-                buttonLabel = "Review permissions",
-                route = "settings",
-            )
-            else -> RecommendedAction(
-                title = "Check a message, screenshot, or link",
-                description = "Paste suspicious text or upload a screenshot for instant English, Hindi, and Hinglish analysis.",
-                buttonLabel = "Paste message",
-                route = "manual_scan",
-            )
+        val actionType: HomeActionType
+        val actionRoute: String
+        var actionDetail: String? = null
+        var actionAppName: String? = null
+
+        when {
+            activeScams.isNotEmpty() -> {
+                actionType = HomeActionType.REVIEW_SCAM
+                actionRoute = "scan_result/${activeScams.first().id}"
+                actionDetail = activeScams.first().reasons.firstOrNull()?.title
+            }
+            riskyApps.isNotEmpty() -> {
+                actionType = HomeActionType.REVIEW_APP
+                actionRoute = "apps"
+                actionAppName = riskyApps.first().appName
+                actionDetail = riskyApps.first().reasons.firstOrNull()?.title
+            }
+            apps.isEmpty() -> {
+                actionType = HomeActionType.FIRST_APP_AUDIT
+                actionRoute = "apps"
+            }
+            !hasSms && !hasNotif -> {
+                actionType = HomeActionType.ENABLE_AUTO_ALERTS
+                actionRoute = "settings"
+            }
+            else -> {
+                actionType = HomeActionType.CHECK_NOW
+                actionRoute = "manual_scan"
+            }
         }
 
         HomeUiState(
             isLoading = false,
             isOnline = online,
             statusLevel = level,
-            statusHeadline = headline,
-            statusSubtitle = subtitle,
-            nextAction = nextAction,
+            statusMode = mode,
+            activeScamsCount = activeScams.size,
+            riskyAppsCount = riskyApps.size,
+            actionType = actionType,
+            actionRoute = actionRoute,
+            actionDetailText = actionDetail,
+            actionAppName = actionAppName,
             recentAlerts = recentAlerts,
             fraudClusters = clusters,
             isDefaultSmsApp = isDefaultSms,
             hasSmsPermission = hasSms,
             hasNotificationAccess = hasNotif,
-            riskyAppsCount = riskyApps.size,
+            advancedModeEnabled = settings.advancedModeEnabled,
         )
     }.stateIn(
         scope = viewModelScope,

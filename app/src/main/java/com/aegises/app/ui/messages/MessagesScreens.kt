@@ -1,7 +1,10 @@
 package com.aegises.app.ui.messages
 
 import android.Manifest
+import android.content.Intent
 import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -15,7 +18,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -54,9 +56,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aegises.app.R
 import com.aegises.app.core.designsystem.AegisesEmptyState
 import com.aegises.app.core.designsystem.AegisesErrorState
 import com.aegises.app.core.designsystem.AegisesLoadingState
@@ -68,13 +73,25 @@ import com.aegises.app.core.designsystem.RiskScoreCard
 import com.aegises.app.core.designsystem.SectionHeader
 import com.aegises.app.core.designsystem.SemanticBadge
 import com.aegises.app.core.designsystem.SemanticTone
-import com.aegises.app.core.security.NetworkDisclosurePolicy
 import com.aegises.app.domain.model.ReasonSeverity
 import com.aegises.app.domain.model.ScanSource
 import com.aegises.app.domain.model.SmsThreadSummary
+import com.aegises.app.service.sms.SmsInactiveReason
+import com.aegises.app.service.sms.SmsProtectionStatus
+import com.aegises.app.ui.home.scanSourceLabel
+import com.aegises.app.ui.home.verdictLabel
 import com.aegises.app.ui.home.verdictToTone
 import java.text.DateFormat
 import java.util.Date
+
+private fun buildSmsPermissionsRequest(): Array<String> = buildList {
+    add(Manifest.permission.READ_SMS)
+    add(Manifest.permission.RECEIVE_SMS)
+    add(Manifest.permission.SEND_SMS)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        add(Manifest.permission.POST_NOTIFICATIONS)
+    }
+}.toTypedArray()
 
 @Composable
 fun MessagesTabScreen(
@@ -84,6 +101,7 @@ fun MessagesTabScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val isOnline by viewModel.isOnline.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
     val smsPermLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
@@ -104,7 +122,7 @@ fun MessagesTabScreen(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 ) {
-                    Icon(Icons.Outlined.AddComment, contentDescription = "Compose new SMS")
+                    Icon(Icons.Outlined.AddComment, contentDescription = stringResource(R.string.msg_compose_cd))
                 }
             }
         },
@@ -127,7 +145,7 @@ fun MessagesTabScreen(
 
             // Manual scanning tools always available even if user denies SMS permission
             item {
-                SectionHeader(title = "Manual scanners")
+                SectionHeader(title = stringResource(R.string.msg_manual_scanners))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(AegisesSpacing.sm),
@@ -140,7 +158,7 @@ fun MessagesTabScreen(
                     ) {
                         Icon(Icons.Outlined.ContentPasteSearch, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Paste", maxLines = 1)
+                        Text(stringResource(R.string.msg_btn_paste), maxLines = 1)
                     }
                     OutlinedButton(
                         onClick = { onNavigate("screenshot_ocr") },
@@ -150,7 +168,7 @@ fun MessagesTabScreen(
                     ) {
                         Icon(Icons.Outlined.DocumentScanner, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("OCR", maxLines = 1)
+                        Text(stringResource(R.string.msg_btn_ocr), maxLines = 1)
                     }
                     OutlinedButton(
                         onClick = { onNavigate("link_checker") },
@@ -160,8 +178,25 @@ fun MessagesTabScreen(
                     ) {
                         Icon(Icons.Outlined.Link, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Link", maxLines = 1)
+                        Text(stringResource(R.string.msg_btn_link), maxLines = 1)
                     }
+                }
+            }
+
+            // Live SMS Scanning Diagnostics Card (explains clearly WHY scanning/alerts are inactive)
+            state.protectionStatus?.let { diag ->
+                item {
+                    SmsDiagnosticsCard(
+                        status = diag,
+                        onGrantPermissions = { smsPermLauncher.launch(buildSmsPermissionsRequest()) },
+                        onEnableAutoScan = { viewModel.enableAutoScan() },
+                        onOpenAppInfo = {
+                            val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                                data = Uri.fromParts("package", context.packageName, null)
+                            }
+                            runCatching { context.startActivity(intent) }
+                        },
+                    )
                 }
             }
 
@@ -182,20 +217,19 @@ fun MessagesTabScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = "Default SMS protection",
+                                text = stringResource(R.string.msg_default_sms_title),
                                 style = MaterialTheme.typography.titleMedium,
                             )
                             SemanticBadge(
-                                label = if (state.isDefaultSmsApp) "Active" else "Optional",
+                                label = stringResource(if (state.isDefaultSmsApp) R.string.common_active else R.string.common_optional),
                                 tone = if (state.isDefaultSmsApp) SemanticTone.VERIFIED else SemanticTone.INFO,
                             )
                         }
                         Text(
-                            text = if (state.isDefaultSmsApp) {
-                                "AEGISES is your default SMS app. Incoming SMS and MMS are stored directly in Android's messaging database and scanned on-device."
-                            } else {
-                                "Set AEGISES as your default SMS app for a full protected inbox (send, receive, MMS, and live TRAI header checks), or keep using manual scan."
-                            },
+                            text = stringResource(
+                                if (state.isDefaultSmsApp) R.string.msg_default_sms_active_desc
+                                else R.string.msg_default_sms_inactive_desc,
+                            ),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -208,43 +242,35 @@ fun MessagesTabScreen(
                                 },
                                 modifier = Modifier.defaultMinSize(minHeight = AegisesSpacing.minTouchTarget),
                             ) {
-                                Text("Set as Default SMS app")
+                                Text(stringResource(R.string.msg_set_default_sms))
                             }
                         }
                     }
                 }
             }
 
-            item { SectionHeader(title = "SMS inbox") }
+            item { SectionHeader(title = stringResource(R.string.msg_sms_inbox_header)) }
 
             if (!state.hasSmsPermission) {
                 item {
                     AegisesPermissionDeniedCard(
-                        title = "SMS permission not granted",
-                        rationale = "Allow SMS access to read your inbox and automatically flag fake KYC, UPI, and bank messages on-device. You can still paste messages or scan screenshots without this permission.",
-                        actionLabel = "Allow SMS access",
-                        onAction = {
-                            smsPermLauncher.launch(
-                                arrayOf(
-                                    Manifest.permission.READ_SMS,
-                                    Manifest.permission.RECEIVE_SMS,
-                                    Manifest.permission.SEND_SMS,
-                                ),
-                            )
-                        },
-                        secondaryLabel = "Paste manually",
+                        title = stringResource(R.string.msg_perm_title),
+                        rationale = stringResource(R.string.msg_perm_rationale),
+                        actionLabel = stringResource(R.string.msg_perm_allow),
+                        onAction = { smsPermLauncher.launch(buildSmsPermissionsRequest()) },
+                        secondaryLabel = stringResource(R.string.msg_perm_paste_manual),
                         onSecondary = { onNavigate("manual_scan") },
                     )
                 }
             } else if (state.isLoadingThreads) {
-                item { AegisesLoadingState("Loading SMS conversations on-device...") }
+                item { AegisesLoadingState(stringResource(R.string.msg_loading_threads)) }
             } else if (state.threads.isEmpty()) {
                 item {
                     AegisesEmptyState(
-                        title = "No SMS conversations found",
-                        description = "Incoming and sent messages on this device will appear here.",
+                        title = stringResource(R.string.msg_empty_threads_title),
+                        description = stringResource(R.string.msg_empty_threads_desc),
                         icon = Icons.Outlined.Sms,
-                        actionLabel = "Compose SMS",
+                        actionLabel = stringResource(R.string.msg_compose_action),
                         onAction = { onNavigate("compose_sms") },
                     )
                 }
@@ -257,6 +283,126 @@ fun MessagesTabScreen(
                             onNavigate("conversation/${thread.threadId}/$encodedAddr")
                         },
                     )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun SmsDiagnosticsCard(
+    status: SmsProtectionStatus,
+    onGrantPermissions: () -> Unit,
+    onEnableAutoScan: () -> Unit,
+    onOpenAppInfo: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val fullyActive = status.isScanningActive && status.hasNotificationPermission
+    val tone = when {
+        fullyActive -> SemanticTone.VERIFIED
+        status.isScanningActive -> SemanticTone.WARNING
+        else -> SemanticTone.CRITICAL
+    }
+    val titleRes = when {
+        fullyActive -> R.string.sms_diag_title_active
+        status.isScanningActive -> R.string.sms_diag_title_partial
+        else -> R.string.sms_diag_title_inactive
+    }
+
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(
+            modifier = Modifier.padding(AegisesSpacing.lg),
+            verticalArrangement = Arrangement.spacedBy(AegisesSpacing.sm),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(titleRes),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                Spacer(Modifier.width(8.dp))
+                SemanticBadge(
+                    label = stringResource(if (fullyActive) R.string.common_active else R.string.status_attention),
+                    tone = tone,
+                )
+            }
+
+            if (status.inactiveReasons.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.sms_diag_active_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                status.inactiveReasons.forEach { reason ->
+                    val reasonText = when (reason) {
+                        SmsInactiveReason.NO_TELEPHONY_HARDWARE -> stringResource(R.string.sms_diag_reason_no_telephony)
+                        SmsInactiveReason.RECEIVE_SMS_DENIED -> stringResource(R.string.sms_diag_reason_receive_denied)
+                        SmsInactiveReason.READ_SMS_DENIED -> stringResource(R.string.sms_diag_reason_read_denied)
+                        SmsInactiveReason.AUTO_SCAN_DISABLED_IN_SETTINGS -> stringResource(R.string.sms_diag_reason_autoscan_off)
+                        SmsInactiveReason.NOTIFICATIONS_DENIED -> stringResource(R.string.sms_diag_reason_notif_denied)
+                    }
+                    Text(
+                        text = "• $reasonText",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
+                if (SmsInactiveReason.RECEIVE_SMS_DENIED in status.inactiveReasons ||
+                    SmsInactiveReason.READ_SMS_DENIED in status.inactiveReasons
+                ) {
+                    Text(
+                        text = stringResource(R.string.sms_diag_restricted_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.outline,
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(AegisesSpacing.sm),
+                ) {
+                    if (SmsInactiveReason.RECEIVE_SMS_DENIED in status.inactiveReasons ||
+                        SmsInactiveReason.READ_SMS_DENIED in status.inactiveReasons ||
+                        SmsInactiveReason.NOTIFICATIONS_DENIED in status.inactiveReasons
+                    ) {
+                        Button(
+                            onClick = onGrantPermissions,
+                            modifier = Modifier
+                                .weight(1f)
+                                .defaultMinSize(minHeight = AegisesSpacing.minTouchTarget),
+                        ) {
+                            Text(stringResource(R.string.sms_diag_fix_permissions))
+                        }
+                    }
+                    if (SmsInactiveReason.AUTO_SCAN_DISABLED_IN_SETTINGS in status.inactiveReasons) {
+                        Button(
+                            onClick = onEnableAutoScan,
+                            modifier = Modifier
+                                .weight(1f)
+                                .defaultMinSize(minHeight = AegisesSpacing.minTouchTarget),
+                        ) {
+                            Text(stringResource(R.string.sms_diag_enable_autoscan))
+                        }
+                    }
+                }
+                OutlinedButton(
+                    onClick = onOpenAppInfo,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .defaultMinSize(minHeight = AegisesSpacing.minTouchTarget),
+                ) {
+                    Text(stringResource(R.string.sms_diag_open_app_info))
                 }
             }
         }
@@ -297,7 +443,7 @@ private fun SmsThreadRow(thread: SmsThreadSummary, onClick: () -> Unit) {
                 )
                 thread.latestVerdict?.let { v ->
                     Spacer(Modifier.width(8.dp))
-                    SemanticBadge(label = v.displayName, tone = verdictToTone(v))
+                    SemanticBadge(label = verdictLabel(v), tone = verdictToTone(v))
                 }
             }
             Text(
@@ -307,9 +453,10 @@ private fun SmsThreadRow(thread: SmsThreadSummary, onClick: () -> Unit) {
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
+            val meta = stringResource(R.string.msg_thread_meta, thread.messageCount, timeText) +
+                if (thread.unreadCount > 0) stringResource(R.string.msg_thread_unread, thread.unreadCount) else ""
             Text(
-                text = "${thread.messageCount} message(s) • $timeText" +
-                    if (thread.unreadCount > 0) " • ${thread.unreadCount} unread" else "",
+                text = meta,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.outline,
             )
@@ -337,7 +484,7 @@ fun ConversationDetailScreen(
                 title = { Text(address, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.cd_back))
                     }
                 },
             )
@@ -399,7 +546,7 @@ fun ConversationDetailScreen(
                                         },
                                         modifier = Modifier.defaultMinSize(minHeight = 40.dp),
                                     ) {
-                                        Text("Check scam risk")
+                                        Text(stringResource(R.string.conv_check_scam))
                                     }
                                 }
                             }
@@ -419,7 +566,7 @@ fun ConversationDetailScreen(
                 OutlinedTextField(
                     value = replyText,
                     onValueChange = { replyText = it },
-                    placeholder = { Text("Reply via SMS") },
+                    placeholder = { Text(stringResource(R.string.conv_reply_placeholder)) },
                     modifier = Modifier.weight(1f),
                     maxLines = 3,
                 )
@@ -433,7 +580,7 @@ fun ConversationDetailScreen(
                     enabled = replyText.isNotBlank() && !state.isSendingSms,
                     modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
                 ) {
-                    Icon(Icons.AutoMirrored.Outlined.Send, contentDescription = "Send SMS")
+                    Icon(Icons.AutoMirrored.Outlined.Send, contentDescription = stringResource(R.string.conv_send_cd))
                 }
             }
         }
@@ -455,10 +602,10 @@ fun ComposeSmsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("New SMS message") },
+                title = { Text(stringResource(R.string.compose_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.cd_back))
                     }
                 },
             )
@@ -477,14 +624,14 @@ fun ComposeSmsScreen(
             OutlinedTextField(
                 value = recipient,
                 onValueChange = { recipient = it },
-                label = { Text("Recipient phone number") },
+                label = { Text(stringResource(R.string.compose_recipient_label)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
                 value = body,
                 onValueChange = { body = it },
-                label = { Text("Message") },
+                label = { Text(stringResource(R.string.compose_message_label)) },
                 minLines = 4,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -497,7 +644,7 @@ fun ComposeSmsScreen(
                     .fillMaxWidth()
                     .defaultMinSize(minHeight = AegisesSpacing.minTouchTarget),
             ) {
-                Text(if (state.isSendingSms) "Sending..." else "Send SMS")
+                Text(stringResource(if (state.isSendingSms) R.string.compose_sending else R.string.compose_send))
             }
         }
     }
@@ -519,10 +666,10 @@ fun ManualScanScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Scan message or SMS") },
+                title = { Text(stringResource(R.string.manual_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.cd_back))
                     }
                 },
             )
@@ -540,7 +687,7 @@ fun ManualScanScreen(
             }
             item {
                 Text(
-                    text = "Analyzes English, Hindi, and Hinglish text completely on your phone. Nothing is uploaded.",
+                    text = stringResource(R.string.manual_privacy_note),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -549,8 +696,8 @@ fun ManualScanScreen(
                 OutlinedTextField(
                     value = sender,
                     onValueChange = { sender = it },
-                    label = { Text("Sender ID or phone number (optional)") },
-                    placeholder = { Text("e.g. VM-HDFCBK-S or +919876543210") },
+                    label = { Text(stringResource(R.string.manual_sender_label)) },
+                    placeholder = { Text(stringResource(R.string.manual_sender_placeholder)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -559,8 +706,8 @@ fun ManualScanScreen(
                 OutlinedTextField(
                     value = message,
                     onValueChange = { message = it },
-                    label = { Text("Paste message text") },
-                    placeholder = { Text("Paste SMS, WhatsApp, or email text here...") },
+                    label = { Text(stringResource(R.string.manual_message_label)) },
+                    placeholder = { Text(stringResource(R.string.manual_message_placeholder)) },
                     minLines = 5,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -583,7 +730,7 @@ fun ManualScanScreen(
                         .fillMaxWidth()
                         .defaultMinSize(minHeight = AegisesSpacing.minTouchTarget),
                 ) {
-                    Text(if (state.isScanning) "Analyzing on-device..." else "Check for scam signals")
+                    Text(stringResource(if (state.isScanning) R.string.manual_analyzing else R.string.manual_submit))
                 }
             }
         }
@@ -610,10 +757,10 @@ fun ScreenshotOcrScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Screenshot OCR scan") },
+                title = { Text(stringResource(R.string.ocr_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.cd_back))
                     }
                 },
             )
@@ -628,7 +775,7 @@ fun ScreenshotOcrScreen(
         ) {
             item {
                 Text(
-                    text = "Uses on-device ML Kit OCR (Latin + Devanagari). Images never leave your phone. Review and edit the extracted text before scanning.",
+                    text = stringResource(R.string.ocr_privacy_note),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -644,17 +791,17 @@ fun ScreenshotOcrScreen(
                 ) {
                     Icon(Icons.Outlined.DocumentScanner, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
-                    Text("Pick screenshot from gallery")
+                    Text(stringResource(R.string.ocr_pick_button))
                 }
             }
             if (state.isRunningOcr) {
-                item { AegisesLoadingState("Reading Latin & Devanagari text on-device...") }
+                item { AegisesLoadingState(stringResource(R.string.ocr_loading)) }
             }
             state.ocrError?.let { err ->
                 item {
                     AegisesErrorState(
                         message = err,
-                        actionLabel = "Pick another image",
+                        actionLabel = stringResource(R.string.ocr_pick_another),
                         onRetry = {
                             picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                         },
@@ -665,7 +812,7 @@ fun ScreenshotOcrScreen(
                 OutlinedTextField(
                     value = state.ocrText,
                     onValueChange = { viewModel.updateOcrText(it) },
-                    label = { Text("Extracted text (editable)") },
+                    label = { Text(stringResource(R.string.ocr_text_label)) },
                     minLines = 6,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -685,7 +832,7 @@ fun ScreenshotOcrScreen(
                         .fillMaxWidth()
                         .defaultMinSize(minHeight = AegisesSpacing.minTouchTarget),
                 ) {
-                    Text(if (state.isScanning) "Scanning..." else "Scan extracted text")
+                    Text(stringResource(if (state.isScanning) R.string.ocr_scanning else R.string.ocr_scan_button))
                 }
             }
         }
@@ -707,10 +854,10 @@ fun LinkCheckerScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Link checker") },
+                title = { Text(stringResource(R.string.link_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.cd_back))
                     }
                 },
             )
@@ -730,8 +877,8 @@ fun LinkCheckerScreen(
                 OutlinedTextField(
                     value = urlInput,
                     onValueChange = { urlInput = it },
-                    label = { Text("Enter URL or domain") },
-                    placeholder = { Text("e.g. https://sbi-kyc-update.xyz or bit.ly/...") },
+                    label = { Text(stringResource(R.string.link_input_label)) },
+                    placeholder = { Text(stringResource(R.string.link_input_placeholder)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -752,7 +899,7 @@ fun LinkCheckerScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = NetworkDisclosurePolicy.LIVE_LINK_CHECK_TITLE,
+                                text = stringResource(R.string.net_live_link_title),
                                 style = MaterialTheme.typography.titleSmall,
                                 modifier = Modifier.weight(1f),
                             )
@@ -763,7 +910,7 @@ fun LinkCheckerScreen(
                             )
                         }
                         Text(
-                            text = NetworkDisclosurePolicy.LIVE_LINK_CHECK_DISCLOSURE,
+                            text = stringResource(R.string.net_live_link_disclosure),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -778,24 +925,27 @@ fun LinkCheckerScreen(
                         .fillMaxWidth()
                         .defaultMinSize(minHeight = AegisesSpacing.minTouchTarget),
                 ) {
-                    Text(if (state.isCheckingLink) "Inspecting link..." else "Check link")
+                    Text(stringResource(if (state.isCheckingLink) R.string.link_checking else R.string.link_check_button))
                 }
             }
             if (state.isCheckingLink) {
-                item { AegisesLoadingState("Checking lookalikes, Punycode, and redirects...") }
+                item { AegisesLoadingState(stringResource(R.string.link_loading)) }
             }
             state.linkResult?.let { res ->
                 item {
                     RiskScoreCard(
                         score = res.riskScore,
-                        verdictLabel = res.verdict.displayName,
+                        verdictLabel = verdictLabel(res.verdict),
                         tone = verdictToTone(res.verdict),
-                        summary = "Host: ${res.host}" + if (res.onlineChecked) " • Live redirect/TLS check completed" else " • Offline check only",
+                        summary = stringResource(
+                            if (res.onlineChecked) R.string.link_summary_online else R.string.link_summary_offline,
+                            res.host,
+                        ),
                     )
                 }
                 if (res.redirectChain.size > 1) {
                     item {
-                        SectionHeader(title = "Redirect chain (${res.redirectChain.size - 1} hop(s))")
+                        SectionHeader(title = stringResource(R.string.link_redirects_header, res.redirectChain.size - 1))
                         Surface(
                             shape = MaterialTheme.shapes.medium,
                             color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -814,7 +964,7 @@ fun LinkCheckerScreen(
                 }
                 res.tlsCertificate?.let { cert ->
                     item {
-                        SectionHeader(title = "HTTPS certificate details")
+                        SectionHeader(title = stringResource(R.string.link_tls_header))
                         Surface(
                             shape = MaterialTheme.shapes.medium,
                             color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -824,10 +974,11 @@ fun LinkCheckerScreen(
                                 modifier = Modifier.padding(AegisesSpacing.md),
                                 verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
-                                Text("Subject CN: ${cert.subjectCommonName ?: "Unknown"}", style = MaterialTheme.typography.bodySmall)
-                                Text("Issuer CN: ${cert.issuerCommonName ?: "Unknown"}", style = MaterialTheme.typography.bodySmall)
+                                val unknown = stringResource(R.string.common_unknown)
+                                Text(stringResource(R.string.link_tls_subject, cert.subjectCommonName ?: unknown), style = MaterialTheme.typography.bodySmall)
+                                Text(stringResource(R.string.link_tls_issuer, cert.issuerCommonName ?: unknown), style = MaterialTheme.typography.bodySmall)
                                 Text(
-                                    text = if (cert.isExpired) "Status: Expired or not yet valid" else "Status: Valid window (HTTPS alone does not prove safety)",
+                                    text = stringResource(if (cert.isExpired) R.string.link_tls_expired else R.string.link_tls_valid),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = if (cert.isExpired) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -835,7 +986,7 @@ fun LinkCheckerScreen(
                         }
                     }
                 }
-                item { SectionHeader(title = "Reasons") }
+                item { SectionHeader(title = stringResource(R.string.link_reasons_header)) }
                 items(res.reasons) { r ->
                     EvidenceItemRow(
                         title = r.title,
@@ -862,10 +1013,10 @@ fun ThreatResultScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Threat analysis") },
+                title = { Text(stringResource(R.string.result_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.cd_back))
                     }
                 },
             )
@@ -873,9 +1024,12 @@ fun ThreatResultScreen(
     ) { padding ->
         val result = state.selectedScanResult
         if (result == null) {
-            AegisesLoadingState("Loading scan details...", modifier = Modifier.padding(padding))
+            AegisesLoadingState(stringResource(R.string.result_loading), modifier = Modifier.padding(padding))
             return@Scaffold
         }
+
+        val verdictText = verdictLabel(result.verdict)
+        val sourceText = scanSourceLabel(result.source)
 
         LazyColumn(
             modifier = Modifier
@@ -886,20 +1040,31 @@ fun ThreatResultScreen(
         ) {
             // 1. One clear score visual
             item {
+                val summary = buildString {
+                    append(stringResource(R.string.result_source, sourceText))
+                    result.sender?.let { append(stringResource(R.string.result_sender, it)) }
+                    if (result.strongEvidenceOverride) append(stringResource(R.string.result_strong_override))
+                    if (result.isSimulated) append(stringResource(R.string.result_simulated_note))
+                }
                 RiskScoreCard(
                     score = result.score,
-                    verdictLabel = result.verdict.displayName,
+                    verdictLabel = verdictText,
                     tone = verdictToTone(result.verdict),
-                    summary = buildString {
-                        append("Source: ${result.source.displayName}")
-                        result.sender?.let { append(" • Sender: $it") }
-                        if (result.strongEvidenceOverride) append(" • Strong evidence override")
-                    },
+                    summary = summary,
                 )
             }
 
+            if (result.isSimulated) {
+                item {
+                    SemanticBadge(
+                        label = stringResource(R.string.badge_simulated),
+                        tone = SemanticTone.INFO,
+                    )
+                }
+            }
+
             // 2. Reasons list
-            item { SectionHeader(title = "Why AEGISES rated this ${result.verdict.displayName.lowercase()}") }
+            item { SectionHeader(title = stringResource(R.string.result_why_header, verdictText)) }
             items(result.reasons) { r ->
                 EvidenceItemRow(
                     title = r.title,
@@ -910,7 +1075,7 @@ fun ThreatResultScreen(
 
             // Message snippet preview
             item {
-                SectionHeader(title = "Scanned preview")
+                SectionHeader(title = stringResource(R.string.result_preview_header))
                 Surface(
                     shape = MaterialTheme.shapes.medium,
                     color = MaterialTheme.colorScheme.surfaceContainer,
@@ -927,7 +1092,7 @@ fun ThreatResultScreen(
 
             // 3. Recommended next actions
             if (result.recommendedActions.isNotEmpty()) {
-                item { SectionHeader(title = "What to do next") }
+                item { SectionHeader(title = stringResource(R.string.result_next_header)) }
                 item {
                     Surface(
                         shape = MaterialTheme.shapes.large,
@@ -952,7 +1117,7 @@ fun ThreatResultScreen(
 
             // 4. Local Feedback & Emergency Help actions
             item {
-                SectionHeader(title = "Actions & local feedback")
+                SectionHeader(title = stringResource(R.string.result_actions_header))
                 Column(verticalArrangement = Arrangement.spacedBy(AegisesSpacing.sm)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -964,7 +1129,7 @@ fun ThreatResultScreen(
                                 .weight(1f)
                                 .defaultMinSize(minHeight = AegisesSpacing.minTouchTarget),
                         ) {
-                            Text(if (result.userFeedback == "SCAM") "Marked scam" else "Mark as scam")
+                            Text(stringResource(if (result.userFeedback == "SCAM") R.string.action_marked_scam else R.string.action_mark_scam))
                         }
                         OutlinedButton(
                             onClick = { viewModel.submitFeedback(result.id, "SAFE") },
@@ -972,7 +1137,7 @@ fun ThreatResultScreen(
                                 .weight(1f)
                                 .defaultMinSize(minHeight = AegisesSpacing.minTouchTarget),
                         ) {
-                            Text(if (result.userFeedback == "SAFE") "Marked safe" else "Mark safe")
+                            Text(stringResource(if (result.userFeedback == "SAFE") R.string.action_marked_safe else R.string.action_mark_safe))
                         }
                     }
 
@@ -985,7 +1150,7 @@ fun ThreatResultScreen(
                         ) {
                             Icon(Icons.Outlined.MarkEmailRead, contentDescription = null)
                             Spacer(Modifier.width(8.dp))
-                            Text("Trust sender '${result.sender}' locally")
+                            Text(stringResource(R.string.result_trust_sender, result.sender))
                         }
                     }
 
@@ -1001,7 +1166,7 @@ fun ThreatResultScreen(
                     ) {
                         Icon(Icons.Outlined.LocalPhone, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
-                        Text("Emergency Help & 1930 Helpline")
+                        Text(stringResource(R.string.result_emergency_btn))
                     }
                 }
             }

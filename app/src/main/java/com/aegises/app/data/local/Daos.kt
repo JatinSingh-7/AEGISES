@@ -14,20 +14,29 @@ interface ScanRecordDao {
     @Query("SELECT * FROM scan_records ORDER BY timestampMs DESC")
     fun observeAll(): Flow<List<ScanRecordEntity>>
 
-    @Query("SELECT * FROM scan_records ORDER BY timestampMs DESC LIMIT :limit")
+    @Query("SELECT * FROM scan_records WHERE isSimulated = 0 ORDER BY timestampMs DESC")
+    fun observeRealOnly(): Flow<List<ScanRecordEntity>>
+
+    @Query("SELECT * FROM scan_records WHERE isSimulated = 1 ORDER BY timestampMs DESC")
+    fun observeSimulatedOnly(): Flow<List<ScanRecordEntity>>
+
+    @Query("SELECT * FROM scan_records WHERE isSimulated = 0 ORDER BY timestampMs DESC LIMIT :limit")
     fun observeRecent(limit: Int = 20): Flow<List<ScanRecordEntity>>
 
     @Query("SELECT * FROM scan_records WHERE id = :id LIMIT 1")
     suspend fun getById(id: Long): ScanRecordEntity?
 
-    @Query("SELECT * FROM scan_records WHERE timestampMs >= :sinceMs ORDER BY timestampMs DESC")
-    suspend fun getSince(sinceMs: Long): List<ScanRecordEntity>
+    @Query("SELECT * FROM scan_records WHERE isSimulated = 0 AND timestampMs >= :sinceMs ORDER BY timestampMs DESC")
+    suspend fun getRealSince(sinceMs: Long): List<ScanRecordEntity>
 
     @Query("UPDATE scan_records SET userFeedback = :feedback WHERE id = :id")
     suspend fun updateFeedback(id: Long, feedback: String?)
 
     @Query("DELETE FROM scan_records WHERE id = :id")
     suspend fun deleteById(id: Long)
+
+    @Query("DELETE FROM scan_records WHERE isSimulated = 1")
+    suspend fun deleteAllSimulated()
 
     @Query("DELETE FROM scan_records")
     suspend fun deleteAll()

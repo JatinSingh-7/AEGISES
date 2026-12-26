@@ -72,7 +72,8 @@ class NotificationHelper(private val context: Context) {
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val title = "${result.verdict.displayName} (${result.score}/100)" +
+        val simPrefix = if (result.isSimulated) "[Simulated] " else ""
+        val title = "$simPrefix${result.verdict.displayName} (${result.score}/100)" +
             (result.sender?.let { " — $it" } ?: "")
         val topReason = result.reasons.firstOrNull()?.title ?: "Suspicious cues detected"
         val body = "$topReason. Tap to review reasons and safe next steps."

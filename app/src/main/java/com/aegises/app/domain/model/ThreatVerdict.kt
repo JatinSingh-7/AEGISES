@@ -103,6 +103,7 @@ data class MessageScanResult(
     val recommendedActions: List<String> = emptyList(),
     val extractedIndicators: List<String> = emptyList(),
     val userFeedback: String? = null, // "SAFE" or "SCAM" or null
+    val isSimulated: Boolean = false,
 )
 
 data class AppAuditReport(

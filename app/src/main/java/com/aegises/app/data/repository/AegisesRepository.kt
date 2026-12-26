@@ -42,6 +42,12 @@ class AegisesRepository(
     fun observeAllScans(): Flow<List<MessageScanResult>> =
         scanDao.observeAll().map { list -> list.map { it.toDomain() } }
 
+    fun observeRealScans(): Flow<List<MessageScanResult>> =
+        scanDao.observeRealOnly().map { list -> list.map { it.toDomain() } }
+
+    fun observeSimulatedScans(): Flow<List<MessageScanResult>> =
+        scanDao.observeSimulatedOnly().map { list -> list.map { it.toDomain() } }
+
     fun observeRecentScans(limit: Int = 15): Flow<List<MessageScanResult>> =
         scanDao.observeRecent(limit).map { list -> list.map { it.toDomain() } }
 
@@ -71,6 +77,7 @@ class AegisesRepository(
             recommendedActionsJson = JSONArray(result.recommendedActions).toString(),
             strongEvidenceOverride = result.strongEvidenceOverride,
             userFeedback = result.userFeedback,
+            isSimulated = result.isSimulated,
         )
         return scanDao.insert(entity)
     }
@@ -81,6 +88,10 @@ class AegisesRepository(
 
     suspend fun deleteScan(scanId: Long) {
         scanDao.deleteById(scanId)
+    }
+
+    suspend fun clearSimulatedScans() {
+        scanDao.deleteAllSimulated()
     }
 
     suspend fun clearScanHistory() {
@@ -224,7 +235,7 @@ class AegisesRepository(
     suspend fun buildWeeklyReport(fraudClustersCount: Int): WeeklyReportSummary {
         val now = System.currentTimeMillis()
         val weekAgo = now - 7L * 24L * 60L * 60L * 1000L
-        val records = scanDao.getSince(weekAgo).map { it.toDomain() }
+        val records = scanDao.getRealSince(weekAgo).map { it.toDomain() }
         val reasonCounts = LinkedHashMap<String, Int>()
         for (rec in records) {
             for (r in rec.reasons) {
@@ -326,6 +337,7 @@ class AegisesRepository(
             recommendedActions = actions,
             extractedIndicators = indicatorsCsv.split('|').filter { it.isNotBlank() },
             userFeedback = userFeedback,
+            isSimulated = isSimulated,
         )
     }
 

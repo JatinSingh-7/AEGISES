@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- App & Navigation -->
     <string name="app_name">AEGISES</string>
     <string name="notification_listener_label">AEGISES घोटाला सुरक्षा</string>
     <string name="nav_home">होम</string>
@@ -7,17 +8,27 @@
     <string name="nav_apps">ऐप्स</string>
     <string name="nav_history">इतिहास</string>
     <string name="nav_settings">सेटिंग्स</string>
+    <string name="cd_back">वापस जाएं</string>
 
-    <string name="status_protected">ऑन-डिवाइस सुरक्षा सक्रिय</string>
-    <string name="status_attention">कार्रवाई की सलाह</string>
-    <string name="status_alert">उच्च जोखिम चेतावनी</string>
+    <!-- Common Labels & States -->
+    <string name="badge_simulated">सिम्युलेटेड</string>
+    <string name="common_ok">ठीक है</string>
+    <string name="common_cancel">रद्द करें</string>
+    <string name="common_clear">हटाएं</string>
+    <string name="common_active">सक्रिय</string>
+    <string name="common_optional">वैकल्पिक</string>
+    <string name="common_stopped">बंद</string>
+    <string name="common_off">बंद</string>
+    <string name="common_none">कोई नहीं</string>
+    <string name="common_none_detected">कुछ नहीं मिला</string>
+    <string name="common_unknown">अज्ञात</string>
+    <string name="common_error_title">कुछ गलत हो गया</string>
     <string name="offline_banner">ऑफ़लाइन मोड — ऑन-डिवाइस घोटाला, लिंक-पैटर्न और ऐप जांच सक्रिय है।</string>
-
-    <string name="verdict_low_risk">कम जोखिम</string>
-    <string name="verdict_spam">स्पैम</string>
-    <string name="verdict_suspicious">संदिग्ध</string>
-    <string name="verdict_likely_scam">संभावित घोटाला</string>
-
+    <string name="risk_score_label">जोखिम स्कोर</string>
+    <string name="risk_score_value">%1$d / 100</string>
+    <string name="risk_score_a11y">%1$s, जोखिम स्कोर 100 में से %2$d। %3$s</string>
+    <string name="action_try_again">पुनः प्रयास करें</string>
+    <string name="action_grant_permission">अनुमति दें</string>
     <string name="action_paste_message">संदेश पेस्ट करें</string>
     <string name="action_scan_screenshot">स्क्रीनशॉट स्कैन</string>
     <string name="action_check_link">लिंक जांचें</string>
@@ -25,22 +36,389 @@
     <string name="action_offline_assistant">सुरक्षा गाइड</string>
     <string name="action_scan_apk">APK फ़ाइल स्कैन</string>
     <string name="action_mark_scam">घोटाला चिह्नित करें</string>
+    <string name="action_marked_scam">घोटाला चिह्नित</string>
     <string name="action_mark_safe">सुरक्षित चिह्नित करें</string>
+    <string name="action_marked_safe">सुरक्षित चिह्नित</string>
     <string name="action_trust_sender">प्रेषक पर भरोसा करें</string>
     <string name="action_open_settings">एंड्रॉइड सेटिंग्स खोलें</string>
-    <string name="action_try_again">पुनः प्रयास करें</string>
 
-    <string name="emergency_title">आपातकालीन धोखाधड़ी सहायता</string>
-    <string name="emergency_call_1930">1930 साइबर क्राइम हेल्पलाइन पर कॉल करें</string>
-    <string name="emergency_open_portal">cybercrime.gov.in खोलें</string>
+    <!-- Verdicts & Sources -->
+    <string name="verdict_low_risk">कम जोखिम</string>
+    <string name="verdict_spam">स्पैम</string>
+    <string name="verdict_caution">सावधानी</string>
+    <string name="verdict_suspicious">संदिग्ध</string>
+    <string name="verdict_likely_scam">संभावित घोटाला</string>
 
+    <string name="source_sms_incoming">इनकमिंग SMS</string>
+    <string name="source_notification">नोटिफिकेशन</string>
+    <string name="source_manual_text">पेस्ट किया गया टेक्स्ट</string>
+    <string name="source_shared_text">शेयर किया गया टेक्स्ट</string>
+    <string name="source_screenshot_ocr">स्क्रीनशॉट OCR</string>
+    <string name="source_link_check">लिंक जांच</string>
+    <string name="source_app_scan">ऐप स्कैन</string>
+    <string name="source_apk_file">APK फ़ाइल</string>
+
+    <!-- Home Screen -->
+    <string name="status_protected">ऑन-डिवाइस सुरक्षा सक्रिय</string>
+    <string name="status_attention">कार्रवाई की सलाह</string>
+    <string name="status_alert">उच्च जोखिम चेतावनी</string>
+    <string name="home_loading">ऑन-डिवाइस सुरक्षा स्थिति की जांच हो रही है…</string>
+    <string name="home_status_label_protected">सुरक्षित</string>
+    <string name="home_status_label_attention">ध्यान दें</string>
+    <string name="home_status_label_critical">कार्रवाई आवश्यक</string>
+    <string name="home_status_scam_single">1 उच्च-जोखिम घोटाला चेतावनी</string>
+    <string name="home_status_scam_plural">%1$d उच्च-जोखिम घोटाला चेतावनियां</string>
+    <string name="home_status_scam_subtitle">नीचे चिह्नित संदेश या लिंक की जांच करें। कभी भी OTP या UPI PIN साझा न करें।</string>
+    <string name="home_status_apps_single">1 ऐप की समीक्षा आवश्यक</string>
+    <string name="home_status_apps_plural">%1$d ऐप्स की समीक्षा आवश्यक</string>
+    <string name="home_status_apps_subtitle">ऐप्स टैब में साइडलोडेड या असामान्य अनुमतियों की जांच करें।</string>
+    <string name="home_status_manual_title">मैन्युअल स्कैन तैयार</string>
+    <string name="home_status_manual_subtitle">स्वचालित घोटाला अलर्ट के लिए SMS या नोटिफिकेशन अनुमति दें, या कभी भी संदेश पेस्ट करें।</string>
+    <string name="home_status_default_subtitle">सभी स्कैन आपके फ़ोन पर रहते हैं। कोई खाता या अपलोड नहीं।</string>
+    <string name="home_shield_default_sms">डिफ़ॉल्ट SMS शील्ड सक्रिय</string>
+    <string name="home_shield_sms">SMS शील्ड सक्रिय</string>
+    <string name="home_shield_manual">मैन्युअल स्कैन तैयार</string>
+    <string name="home_shield_notif">नोटिफिकेशन शील्ड चालू</string>
+    <string name="home_shield_advanced">एडवांस्ड मोड</string>
+
+    <string name="home_next_step_label">अगला अनुशंसित कदम</string>
+    <string name="home_action_review_scam_title">नवीनतम संभावित घोटाले की जांच करें</string>
+    <string name="home_action_review_scam_fallback">उच्च-जोखिम घोटाले के संकेत मिले हैं।</string>
+    <string name="home_action_view_details">विवरण देखें</string>
+    <string name="home_action_review_app_title">%1$s की समीक्षा करें</string>
+    <string name="home_action_review_app_fallback">ऐप में असामान्य संकेत मिले हैं।</string>
+    <string name="home_action_inspect_apps">ऐप्स जांचें</string>
+    <string name="home_action_first_audit_title">पहला इंस्टॉल्ड-ऐप ऑडिट चलाएं</string>
+    <string name="home_action_first_audit_desc">साइडलोडिंग, डीबग साइनिंग, नेटिव लाइब्रेरी और असामान्य अनुमतियों के लिए सभी इंस्टॉल्ड ऐप्स जांचें।</string>
+    <string name="home_action_scan_apps">ऐप्स स्कैन करें</string>
+    <string name="home_action_enable_auto_title">स्वचालित SMS या WhatsApp अलर्ट चालू करें</string>
+    <string name="home_action_enable_auto_desc">वैकल्पिक: SMS या नोटिफिकेशन अनुमति दें ताकि घोटाले के संदेश आते ही AEGISES आपको सचेत करे।</string>
+    <string name="home_action_review_permissions">अनुमतियां देखें</string>
+    <string name="home_action_check_now_title">संदेश, स्क्रीनशॉट या लिंक जांचें</string>
+    <string name="home_action_check_now_desc">अंग्रेज़ी, हिंदी और हिंग्लिश में तुरंत जांच के लिए संदिग्ध टेक्स्ट पेस्ट करें या स्क्रीनशॉट चुनें।</string>
+
+    <string name="home_quick_header">अभी कुछ जांचें</string>
+    <string name="home_quick_paste_title">संदेश या SMS पेस्ट करें</string>
+    <string name="home_quick_paste_subtitle">अंग्रेज़ी, हिंदी या हिंग्लिश टेक्स्ट और प्रेषक ID जांचें</string>
+    <string name="home_quick_ocr_title">स्क्रीनशॉट स्कैन (OCR)</string>
+    <string name="home_quick_ocr_subtitle">ऑन-डिवाइस लैटिन और देवनागरी टेक्स्ट निकालें</string>
+    <string name="home_quick_link_title">लिंक की जांच करें</string>
+    <string name="home_quick_link_subtitle">प्यूनिकोड, नकली डोमेन, शॉर्टनर और रीडायरेक्ट जांचें</string>
+    <string name="home_quick_guide_title">ऑफ़लाइन सुरक्षा गाइड</string>
+    <string name="home_quick_guide_subtitle">UPI, KYC और धोखाधड़ी के प्रश्नों के नियम-आधारित उत्तर</string>
+
+    <string name="home_emergency_title">लिंक क्लिक किया या पैसे भेज दिए? 1930 पर कॉल करें</string>
+    <string name="home_emergency_subtitle">तुरंत बचाव के कदम और cybercrime.gov.in</string>
+    <string name="home_emergency_cd">आपातकालीन सहायता खोलें</string>
+    <string name="home_clusters_header">जुड़े हुए धोखाधड़ी पैटर्न (%1$d)</string>
+    <string name="home_recent_header">हाल की गतिविधि</string>
+    <string name="home_all_history">पूरा इतिहास</string>
+    <string name="home_empty_title">अभी तक कोई स्कैन नहीं</string>
+    <string name="home_empty_desc">ऑन-डिवाइस अलर्ट देखने के लिए कोई संदिग्ध संदेश पेस्ट करें, स्क्रीनशॉट स्कैन करें या लिंक जांचें।</string>
+    <string name="home_empty_action">संदेश पेस्ट करें</string>
+
+    <!-- Messages & SMS Diagnostics -->
+    <string name="msg_compose_cd">नया SMS लिखें</string>
+    <string name="msg_manual_scanners">मैन्युअल स्कैनर</string>
+    <string name="msg_btn_paste">पेस्ट</string>
+    <string name="msg_btn_ocr">OCR</string>
+    <string name="msg_btn_link">लिंक</string>
+    <string name="msg_default_sms_title">डिफ़ॉल्ट SMS सुरक्षा</string>
+    <string name="msg_default_sms_active_desc">AEGISES आपका डिफ़ॉल्ट SMS ऐप है। आने वाले SMS और MMS सीधे एंड्रॉइड के मैसेजिंग डेटाबेस में सुरक्षित रहते हैं और ऑन-डिवाइस स्कैन होते हैं।</string>
+    <string name="msg_default_sms_inactive_desc">पूर्ण सुरक्षित इनबॉक्स (भेजना, प्राप्त करना, MMS और TRAI हेडर जांच) के लिए AEGISES को डिफ़ॉल्ट SMS ऐप बनाएं, या मैन्युअल स्कैन जारी रखें।</string>
+    <string name="msg_set_default_sms">डिफ़ॉल्ट SMS ऐप बनाएं</string>
+    <string name="msg_sms_inbox_header">SMS इनबॉक्स</string>
+    <string name="msg_perm_title">SMS अनुमति नहीं दी गई है</string>
+    <string name="msg_perm_rationale">इनबॉक्स पढ़ने और नकली KYC, UPI व बैंक संदेशों को ऑन-डिवाइस चिह्नित करने के लिए SMS अनुमति दें। इसके बिना भी आप संदेश पेस्ट या स्क्रीनशॉट स्कैन कर सकते हैं।</string>
+    <string name="msg_perm_allow">SMS अनुमति दें</string>
+    <string name="msg_perm_paste_manual">मैन्युअल पेस्ट करें</string>
+    <string name="msg_loading_threads">डिवाइस पर SMS वार्तालाप लोड हो रहे हैं…</string>
+    <string name="msg_empty_threads_title">कोई SMS वार्तालाप नहीं मिला</string>
+    <string name="msg_empty_threads_desc">इस डिवाइस पर आने और भेजे गए संदेश यहां दिखाई देंगे।</string>
+    <string name="msg_compose_action">SMS लिखें</string>
+    <string name="msg_thread_meta">%1$d संदेश • %2$s</string>
+    <string name="msg_thread_unread"> • %1$d अपठित</string>
+
+    <!-- SMS Diagnostic Banner -->
+    <string name="sms_diag_title_active">इनकमिंग SMS स्कैनिंग सक्रिय</string>
+    <string name="sms_diag_title_inactive">इनकमिंग SMS स्कैनिंग निष्क्रिय</string>
+    <string name="sms_diag_title_partial">SMS अलर्ट आंशिक रूप से सीमित</string>
+    <string name="sms_diag_active_desc">वास्तविक इनकमिंग SMS संदेश ऑन-डिवाइस स्कैन होते हैं और उच्च-जोखिम अलर्ट नोटिफिकेशन दिखा सकते हैं।</string>
+    <string name="sms_diag_reason_no_telephony">इस डिवाइस में SMS टेलीफोनी हार्डवेयर उपलब्ध नहीं है (केवल Wi-Fi टैबलेट या गैर-सेल्युलर डिवाइस)।</string>
+    <string name="sms_diag_reason_receive_denied">RECEIVE_SMS अनुमति नहीं दी गई है, इसलिए नया SMS आने पर एंड्रॉइड AEGISES को सूचित नहीं करेगा।</string>
+    <string name="sms_diag_reason_read_denied">READ_SMS अनुमति नहीं दी गई है, इसलिए SMS इनबॉक्स नहीं पढ़ा जा सकता।</string>
+    <string name="sms_diag_reason_autoscan_off">सेटिंग्स में स्वचालित SMS स्कैनिंग बंद है।</string>
+    <string name="sms_diag_reason_notif_denied">नोटिफिकेशन अनुमति (Android 13+) बंद है — AEGISES संदेशों को इतिहास में स्कैन करेगा, लेकिन एंड्रॉइड चेतावनी पॉप-अप रोक देगा।</string>
+    <string name="sms_diag_restricted_hint">यदि साइडलोडेड बिल्ड पर एंड्रॉइड ने SMS अनुमतियां बंद कर दी हैं, तो ऐप जानकारी → ⋮ मेन्यू → प्रतिबंधित सेटिंग्स की अनुमति दें खोलें।</string>
+    <string name="sms_diag_fix_permissions">SMS और अलर्ट अनुमति दें</string>
+    <string name="sms_diag_enable_autoscan">ऑटो-स्कैन चालू करें</string>
+    <string name="sms_diag_open_app_info">ऐप जानकारी खोलें</string>
+
+    <!-- Conversation & Compose SMS -->
+    <string name="conv_check_scam">घोटाला जोखिम जांचें</string>
+    <string name="conv_reply_placeholder">SMS से उत्तर दें</string>
+    <string name="conv_send_cd">SMS भेजें</string>
+    <string name="compose_title">नया SMS संदेश</string>
+    <string name="compose_recipient_label">प्राप्तकर्ता फ़ोन नंबर</string>
+    <string name="compose_message_label">संदेश</string>
+    <string name="compose_sending">भेजा जा रहा है…</string>
+    <string name="compose_send">SMS भेजें</string>
+
+    <!-- Manual Scan -->
+    <string name="manual_title">संदेश या SMS स्कैन करें</string>
+    <string name="manual_privacy_note">अंग्रेज़ी, हिंदी और हिंग्लिश टेक्स्ट का विश्लेषण पूरी तरह आपके फ़ोन पर होता है। कुछ भी अपलोड नहीं होता।</string>
+    <string name="manual_sender_label">प्रेषक ID या फ़ोन नंबर (वैकल्पिक)</string>
+    <string name="manual_sender_placeholder">जैसे AD-SBIINB-T या +919000010001</string>
+    <string name="manual_message_label">संदेश का टेक्स्ट पेस्ट करें</string>
+    <string name="manual_message_placeholder">यहां SMS, WhatsApp या ईमेल टेक्स्ट पेस्ट करें…</string>
+    <string name="manual_analyzing">डिवाइस पर विश्लेषण हो रहा है…</string>
+    <string name="manual_submit">घोटाले के संकेत जांचें</string>
+
+    <!-- Screenshot OCR -->
+    <string name="ocr_title">स्क्रीनशॉट OCR स्कैन</string>
+    <string name="ocr_privacy_note">ऑन-डिवाइस ML Kit OCR (लैटिन + देवनागरी) का उपयोग करता है। चित्र कभी आपके फ़ोन से बाहर नहीं जाते। स्कैन से पहले निकाले गए टेक्स्ट की जांच और संपादन करें।</string>
+    <string name="ocr_pick_button">गैलरी से स्क्रीनशॉट चुनें</string>
+    <string name="ocr_loading">डिवाइस पर लैटिन और देवनागरी टेक्स्ट पढ़ा जा रहा है…</string>
+    <string name="ocr_pick_another">दूसरा चित्र चुनें</string>
+    <string name="ocr_text_label">निकाला गया टेक्स्ट (संपादन योग्य)</string>
+    <string name="ocr_scanning">स्कैन हो रहा है…</string>
+    <string name="ocr_scan_button">निकाला गया टेक्स्ट स्कैन करें</string>
+
+    <!-- Link Checker & Network Disclosures -->
+    <string name="link_title">लिंक जांचकर्ता</string>
+    <string name="link_input_label">URL या डोमेन दर्ज करें</string>
+    <string name="link_input_placeholder">जैसे https://sbi-kyc-verify.example या bit.ly/…</string>
+    <string name="link_checking">लिंक की जांच हो रही है…</string>
+    <string name="link_check_button">लिंक जांचें</string>
+    <string name="link_loading">नकली डोमेन, प्यूनिकोड और रीडायरेक्ट की जांच हो रही है…</string>
+    <string name="link_summary_online">होस्ट: %1$s • लाइव रीडायरेक्ट/TLS जांच पूर्ण</string>
+    <string name="link_summary_offline">होस्ट: %1$s • केवल ऑफ़लाइन जांच</string>
+    <string name="link_redirects_header">रीडायरेक्ट श्रृंखला (%1$d हॉप)</string>
+    <string name="link_tls_header">HTTPS प्रमाणपत्र विवरण</string>
+    <string name="link_tls_subject">विषय CN: %1$s</string>
+    <string name="link_tls_issuer">जारीकर्ता CN: %1$s</string>
+    <string name="link_tls_expired">स्थिति: अवधि समाप्त या अभी मान्य नहीं</string>
+    <string name="link_tls_valid">स्थिति: मान्य अवधि (केवल HTTPS सुरक्षा का प्रमाण नहीं है)</string>
+    <string name="link_reasons_header">कारण</string>
+    <string name="net_live_link_title">लाइव लिंक जांच (वैकल्पिक)</string>
+    <string name="net_live_link_disclosure">सक्रिय होने पर, AEGISES रीडायरेक्ट और HTTPS प्रमाणपत्र जांचने के लिए आपके फ़ोन से सीधे लिंक के होस्ट को HEAD/TLS अनुरोध भेजता है। केवल आपके द्वारा चुना गया URL ही फ़ोन से बाहर जाता है। कोई AEGISES सर्वर, खाता या संदेश टेक्स्ट कभी नहीं भेजा जाता।</string>
+    <string name="net_rule_update_title">नियम सूची अपडेट (वैकल्पिक)</string>
+    <string name="net_rule_update_disclosure">सक्रिय होने पर, AEGISES अपडेट किए गए ज्ञात भारतीय प्रेषक हेडर और घोटाला नियमों की जांच करता है। कोई व्यक्तिगत डेटा, संदेश या डिवाइस पहचानकर्ता नहीं भेजा जाता।</string>
+
+    <!-- Threat Result Screen -->
+    <string name="result_title">खतरा विश्लेषण</string>
+    <string name="result_loading">स्कैन विवरण लोड हो रहा है…</string>
+    <string name="result_source">स्रोत: %1$s</string>
+    <string name="result_sender"> • प्रेषक: %1$s</string>
+    <string name="result_strong_override"> • मजबूत प्रमाण ओवरराइड</string>
+    <string name="result_simulated_note"> • सिम्युलेटेड परीक्षण रिकॉर्ड</string>
+    <string name="result_why_header">AEGISES ने इसे %1$s क्यों माना</string>
+    <string name="result_preview_header">स्कैन किया गया पूर्वावलोकन</string>
+    <string name="result_next_header">आगे क्या करें</string>
+    <string name="result_actions_header">कार्रवाई और स्थानीय फ़ीडबैक</string>
+    <string name="result_trust_sender">प्रेषक \'%1$s\' पर स्थानीय भरोसा करें</string>
+    <string name="result_emergency_btn">आपातकालीन मदद और 1930 हेल्पलाइन</string>
+
+    <!-- Apps Tab & Sub-screens -->
+    <string name="filter_app_all">सभी</string>
+    <string name="filter_app_high_risk">समीक्षा आवश्यक</string>
+    <string name="filter_app_sideloaded">साइडलोडेड</string>
+    <string name="filter_app_unusual_perms">असामान्य अनुमतियां</string>
+    <string name="apps_audited_count">%1$d इंस्टॉल्ड ऐप्स की जांच हुई</string>
+    <string name="apps_baseline_label">बेसलाइन: AEGISES श्रेणी प्रोफ़ाइल (2026-12-26)</string>
+    <string name="apps_rescan_cd">इंस्टॉल्ड ऐप्स फिर से स्कैन करें</string>
+    <string name="apps_btn_scan_apk">APK स्कैन</string>
+    <string name="apps_btn_behaviour">व्यवहार</string>
+    <string name="apps_btn_perm_history">समय के साथ अनुमति इतिहास</string>
+    <string name="apps_include_system">प्री-इंस्टॉल्ड सिस्टम ऐप्स शामिल करें</string>
+    <string name="apps_scanning">इंस्टॉल्ड ऐप्स, प्रमाणपत्र और नेटिव लाइब्रेरी की जांच हो रही है…</string>
+    <string name="apps_empty_title">इस फ़िल्टर से कोई ऐप मेल नहीं खाता</string>
+    <string name="apps_empty_desc">प्री-इंस्टॉल्ड पैकेज देखने के लिए सभी ऐप्स चुनें या सिस्टम ऐप्स शामिल करें।</string>
+    <string name="apps_show_all">सभी ऐप्स दिखाएं</string>
+    <string name="apps_row_meta">%1$s • API %2$d • %3$s</string>
+
+    <string name="app_detail_loading">ऐप सुरक्षा विवरण लोड हो रहा है…</string>
+    <string name="app_detail_summary">%1$s v%2$s • %3$s</string>
+    <string name="app_detail_open_settings">एंड्रॉइड ऐप सेटिंग्स खोलें (अनुमतियां / अनइंस्टॉल)</string>
+    <string name="app_detail_findings">निष्कर्ष और प्रमाण</string>
+    <string name="app_detail_tech_header">तकनीकी प्रोफ़ाइल</string>
+    <string name="app_detail_installer">इंस्टॉलर: %1$s</string>
+    <string name="app_detail_sdk">टारगेट SDK: %1$d (न्यूनतम SDK: %2$d)</string>
+    <string name="app_detail_exported">एक्सपोर्टेड घटक: %1$d</string>
+    <string name="app_detail_baseline">श्रेणी बेसलाइन: %1$s (%2$s, %3$s)</string>
+    <string name="app_detail_cert">साइनिंग प्रमाणपत्र SHA-256: %1$s…</string>
+    <string name="app_detail_native_libs">नेटिव लाइब्रेरी (.so): %1$s</string>
+    <string name="app_detail_mining">माइनिंग संकेतक: %1$s</string>
+
+    <string name="apk_title">सुरक्षित APK फ़ाइल स्कैनर</string>
+    <string name="apk_description">APK फ़ाइलों को बिना चलाए स्टैटिक रूप से जांचता है। 150 MB आकार सीमा, ZIP बम सुरक्षा और पाथ-ट्रैवर्सल जांच से सुरक्षित।</string>
+    <string name="apk_pick_button">जांच के लिए APK फ़ाइल चुनें</string>
+    <string name="apk_loading">APK संग्रह की सुरक्षित जांच हो रही है…</string>
+    <string name="apk_summary">%1$s (%2$d KB • %3$d ZIP प्रविष्टियां)</string>
+
+    <string name="perm_hist_title">अनुमति इतिहास</string>
+    <string name="perm_hist_empty_title">अभी तक कोई अनुमति परिवर्तन दर्ज नहीं हुआ</string>
+    <string name="perm_hist_empty_desc">हर ऐप स्कैन पर AEGISES पिछले स्नैपशॉट से तुलना करता है। जब कोई ऐप संवेदनशील अनुमति पाता या खोता है या उसका जोखिम बदलता है, तो वह यहां एंड्रॉइड सेटिंग्स के सीधे लिंक के साथ दिखता है।</string>
+    <string name="perm_hist_scan_now">अभी ऐप्स स्कैन करें</string>
+    <string name="perm_hist_risk_change">%1$s • जोखिम %2$d → %3$d</string>
+    <string name="perm_hist_tap_settings">%1$s • एंड्रॉइड ऐप सेटिंग्स खोलने के लिए टैप करें</string>
+
+    <string name="behav_title">व्यवहार और माइनिंग मॉनिटर</string>
+    <string name="behav_card_title">प्रमाण-आधारित विसंगति पहचान</string>
+    <string name="behav_card_desc">यहां दिखने वाले संकेत प्रमाण के साथ संदिग्ध गतिविधि दर्शाते हैं — मैलवेयर का पक्का सबूत नहीं। लोकल VPN केवल DNS डोमेन नाम देखता है (ट्रैफ़िक डिक्रिप्ट नहीं करता)।</string>
+    <string name="behav_status_line">लोकल VPN: %1$s • Shizuku: %2$s</string>
+    <string name="behav_checking">जांच हो रही है…</string>
+    <string name="behav_run_now">अभी जांच चलाएं</string>
+    <string name="behav_advanced_setup">एडवांस्ड सेटअप</string>
+    <string name="behav_usage_title">उपयोग पहुंच अनुमति नहीं दी गई</string>
+    <string name="behav_usage_rationale">एंड्रॉइड सेटिंग्स में उपयोग पहुंच दें ताकि बेसिक मोड 24-घंटे के डेटा उपयोग और बैकग्राउंड गतिविधि की जांच कर सके।</string>
+    <string name="behav_usage_action">उपयोग पहुंच सेटिंग्स खोलें</string>
+    <string name="behav_signals_header">देखे गए संकेत (%1$d)</string>
+    <string name="behav_empty_title">कोई संदिग्ध व्यवहार नहीं देखा गया</string>
+    <string name="behav_empty_desc">DNS लुकअप, CPU स्पाइक्स और सेंसर एक्सेस की निगरानी के लिए जांच चलाएं या एडवांस्ड सेटअप में लोकल VPN / Shizuku चालू करें।</string>
+    <string name="behav_domains_header">लोकल VPN द्वारा संपर्क किए गए डोमेन (%1$d)</string>
+    <string name="behav_domain_meta">%1$s • %2$d लुकअप</string>
+
+    <!-- Shizuku Status Labels -->
+    <string name="shizuku_status_not_installed">Shizuku इंस्टॉल नहीं है (बेसिक मोड सक्रिय)</string>
+    <string name="shizuku_status_stopped">Shizuku बंद है (बेसिक मोड फ़ॉलबैक सक्रिय)</string>
+    <string name="shizuku_status_permission">Shizuku चल रहा है — अनुमति देने के लिए टैप करें</string>
+    <string name="shizuku_status_ready">Shizuku UserService सक्रिय</string>
+    <string name="shizuku_badge_not_installed">इंस्टॉल नहीं</string>
+    <string name="shizuku_badge_stopped">बंद</string>
+    <string name="shizuku_badge_permission">अनुमति आवश्यक</string>
+    <string name="shizuku_badge_ready">तैयार</string>
+
+    <!-- History & Weekly Report -->
+    <string name="filter_history_all">सभी</string>
+    <string name="filter_history_likely_scam">संभावित घोटाला</string>
+    <string name="filter_history_suspicious">संदिग्ध</string>
+    <string name="filter_history_spam">स्पैम</string>
+    <string name="filter_history_low_risk">कम जोखिम</string>
+    <string name="filter_history_simulated">सिम्युलेटेड</string>
+    <string name="history_clear_title">स्कैन इतिहास मिटाएं?</string>
+    <string name="history_clear_body">यह इस डिवाइस पर AEGISES के एन्क्रिप्टेड डेटाबेस से सभी सहेजे गए स्कैन रिकॉर्ड स्थायी रूप से हटा देता है।</string>
+    <string name="history_clear_confirm">सब मिटाएं</string>
+    <string name="history_weekly_btn">साप्ताहिक रिपोर्ट</string>
+    <string name="history_clear_cd">सारा इतिहास मिटाएं</string>
+    <string name="history_clear_simulated">सिम्युलेटेड डेटा मिटाएं (%1$d)</string>
+    <string name="history_empty_title">अभी तक कोई स्कैन इतिहास नहीं</string>
+    <string name="history_empty_filtered_title">कोई मेल खाता रिकॉर्ड नहीं</string>
+    <string name="history_empty_desc">हर संदेश, स्क्रीनशॉट, लिंक, SMS या नोटिफिकेशन स्कैन निजी रूप से एन्क्रिप्टेड ऑन-डिवाइस डेटाबेस में सहेजा जाता है।</string>
+    <string name="history_empty_filtered_desc">\'%1$s\' फ़िल्टर से कोई स्कैन मेल नहीं खाया।</string>
+    <string name="history_empty_scan_action">संदेश स्कैन करें</string>
+    <string name="history_empty_show_all">सभी दिखाएं</string>
+    <string name="history_delete_record_cd">स्कैन रिकॉर्ड हटाएं</string>
+
+    <string name="weekly_title">साप्ताहिक सुरक्षा रिपोर्ट</string>
+    <string name="weekly_loading">पिछले 7 दिनों का सारांश तैयार हो रहा है…</string>
+    <string name="weekly_card_title">पिछले 7 दिन (केवल वास्तविक स्थानीय डेटा)</string>
+    <string name="weekly_total">कुल स्कैन: %1$d</string>
+    <string name="weekly_likely_scam">संभावित घोटाला: %1$d</string>
+    <string name="weekly_suspicious">संदिग्ध: %1$d</string>
+    <string name="weekly_spam">स्पैम: %1$d</string>
+    <string name="weekly_low_risk">कम जोखिम: %1$d</string>
+    <string name="weekly_clusters">जुड़े हुए धोखाधड़ी पैटर्न (बिना दोहरी गिनती): %1$d</string>
+    <string name="weekly_top_reasons">सबसे अधिक आने वाले चेतावनी कारण</string>
+
+    <!-- Offline Assistant & Emergency Help -->
     <string name="assistant_title">ऑफ़लाइन सुरक्षा गाइड</string>
     <string name="assistant_badge">नियम-आधारित ऑफ़लाइन गाइड (AI नहीं)</string>
+    <string name="assistant_query_label">धोखाधड़ी के बारे में पूछें (अंग्रेज़ी / हिंदी / हिंग्लिश)</string>
+    <string name="assistant_query_placeholder">जैसे UPI रिफंड PIN, नकली KYC, डिजिटल अरेस्ट…</string>
+    <string name="assistant_search_cd">सुरक्षा गाइड खोजें</string>
+    <string name="assistant_emergency_btn">तुरंत मदद चाहिए? आपातकालीन 1930 खोलें</string>
+    <string name="assistant_topics_header">सामान्य भारतीय धोखाधड़ी विषय</string>
 
+    <string name="emergency_title">आपातकालीन धोखाधड़ी सहायता (भारत)</string>
+    <string name="emergency_golden_title">गोल्डन आवर में तुरंत कार्रवाई करें</string>
+    <string name="emergency_golden_desc">1930 पर वित्तीय साइबर धोखाधड़ी की तुरंत रिपोर्ट करने से बैंक ट्रांसफर हुई राशि को निकलने से पहले फ्रीज़ कर सकते हैं।</string>
+    <string name="emergency_call_1930">1930 राष्ट्रीय साइबर क्राइम हेल्पलाइन पर कॉल करें</string>
+    <string name="emergency_open_portal">cybercrime.gov.in पर रिपोर्ट करें</string>
+    <string name="emergency_paid_title">यदि आपने पैसे भेज दिए हैं या OTP / UPI PIN साझा कर दिया है</string>
+    <string name="emergency_paid_step_1">लेनदेन UTR / रेफरेंस ID, सटीक राशि, समय और प्राप्तकर्ता UPI ID या बैंक खाते के साथ तुरंत 1930 पर कॉल करें।</string>
+    <string name="emergency_paid_step_2">cybercrime.gov.in पर शिकायत दर्ज करें और पावती संख्या सहेजें।</string>
+    <string name="emergency_paid_step_3">कार्ड, UPI या नेटबैंकिंग ब्लॉक करने के लिए अपने बैंक के आधिकारिक धोखाधड़ी हेल्पलाइन (कार्ड के पीछे लिखे नंबर) पर कॉल करें।</string>
+    <string name="emergency_paid_step_4">कुछ भी हटाने से पहले घोटाले के संदेश, कॉलर नंबर और भुगतान रसीद के स्क्रीनशॉट लें।</string>
+    <string name="emergency_clicked_title">यदि आपने संदिग्ध लिंक क्लिक किया या कोई APK इंस्टॉल किया है</string>
+    <string name="emergency_clicked_step_1">यदि आपने कोई अज्ञात APK या स्क्रीन-शेयरिंग ऐप इंस्टॉल किया है, तो तुरंत एयरप्लेन मोड चालू करें।</string>
+    <string name="emergency_clicked_step_2">एंड्रॉइड सेटिंग्स → ऐप्स से अज्ञात ऐप को अनइंस्टॉल करें और सेटिंग्स → एक्सेसिबिलिटी व डिवाइस एडमिन ऐप्स की जांच करें।</string>
+    <string name="emergency_clicked_step_3">किसी अलग सुरक्षित डिवाइस से अपने ईमेल, बैंक और UPI ऐप्स के पासवर्ड बदलें।</string>
+    <string name="emergency_clicked_step_4">संदिग्ध संदेश में लिखे किसी भी \'कस्टमर केयर\' नंबर पर कॉल न करें।</string>
+
+    <!-- Settings & Advanced Mode -->
     <string name="settings_title">सेटिंग्स</string>
     <string name="settings_language">भाषा</string>
     <string name="settings_theme">थीम</string>
     <string name="settings_privacy">गोपनीयता और नेटवर्क</string>
     <string name="settings_advanced">एडवांस्ड मोड</string>
     <string name="settings_delete_all">AEGISES का सारा डेटा मिटाएं</string>
+    <string name="settings_delete_dialog_title">AEGISES का सारा डेटा मिटाएं?</string>
+    <string name="settings_delete_dialog_body">यह इस फ़ोन पर सहेजे गए सभी स्कैन इतिहास, ऐप ऑडिट स्नैपशॉट, अनुमति इतिहास, संपर्क किए गए डोमेन, विश्वसनीय प्रेषकों और प्राथमिकताओं को स्थायी रूप से हटा देता है।</string>
+    <string name="settings_delete_confirm">सब कुछ मिटाएं</string>
+    <string name="settings_deleted_banner">AEGISES का सारा इतिहास, विश्वसनीय प्रेषक, ऐप स्नैपशॉट और सेटिंग्स मिटा दी गई हैं।</string>
+    <string name="settings_appearance_header">रूप और भाषा</string>
+    <string name="settings_lang_en">English</string>
+    <string name="settings_lang_hi">हिन्दी (Hindi)</string>
+    <string name="settings_theme_dark">डार्क</string>
+    <string name="settings_theme_light">लाइट</string>
+    <string name="settings_theme_system">सिस्टम</string>
+    <string name="settings_perms_header">अनुमतियां और सुरक्षा</string>
+    <string name="settings_auto_sms_title">स्वचालित SMS स्कैनिंग</string>
+    <string name="settings_auto_sms_desc">आने वाले SMS को डिवाइस पर स्थानीय रूप से स्कैन करें</string>
+    <string name="settings_default_sms_title">डिफ़ॉल्ट SMS ऐप</string>
+    <string name="settings_default_sms_on">AEGISES आपका डिफ़ॉल्ट SMS ऐप है</string>
+    <string name="settings_default_sms_off">वैकल्पिक पूर्ण सुरक्षित इनबॉक्स और MMS</string>
+    <string name="settings_set_default">डिफ़ॉल्ट बनाएं</string>
+    <string name="settings_notif_title">नोटिफिकेशन लिसनर (WhatsApp और ऐप्स)</string>
+    <string name="settings_notif_on">अनुमति दी गई — नीचे चुने गए ऐप्स स्कैन हो रहे हैं</string>
+    <string name="settings_notif_off">बंद — आने वाले अलर्ट जांचने के लिए अनुमति दें</string>
+    <string name="settings_manage">प्रबंधित करें</string>
+    <string name="settings_enable">चालू करें</string>
+    <string name="settings_monitored_apps_header">निगरानी वाले नोटिफिकेशन ऐप्स</string>
+    <string name="settings_privacy_header">गोपनीयता और नेटवर्क नियंत्रण</string>
+    <string name="settings_privacy_statement">AEGISES में कोई बैकएंड, खाता, विज्ञापन या एनालिटिक्स नहीं है। डेटा एंड्रॉइड कीस्टोर कुंजी के साथ SQLCipher से एन्क्रिप्टेड है और संवेदनशील डेटा बैकअप से बाहर रखा गया है।</string>
+    <string name="settings_advanced_header">एडवांस्ड मोड (वैकल्पिक)</string>
+    <string name="settings_advanced_row_title">लोकल VPN और Shizuku सेटअप</string>
+    <string name="settings_advanced_row_cd">एडवांस्ड मोड सेटअप खोलें</string>
+    <string name="settings_trusted_header">स्थानीय विश्वसनीय प्रेषक (%1$d)</string>
+    <string name="settings_remove_trusted_cd">विश्वसनीय प्रेषक हटाएं</string>
+    <string name="settings_data_reset_header">डेटा रीसेट</string>
+    <string name="settings_debug_tools_header">डेवलपर और डीबग टूल्स</string>
+    <string name="settings_sms_lab_title">SMS लैब (डीबग सिम्युलेटर)</string>
+    <string name="settings_sms_lab_desc">वास्तविक इनकमिंग SMS पाइपलाइन पर 44 भारतीय SMS नमूने जांचें</string>
+
+    <string name="adv_title">एडवांस्ड मोड सेटअप</string>
+    <string name="adv_enable_title">एडवांस्ड मोड चालू करें</string>
+    <string name="adv_enable_desc">वैकल्पिक पावर-यूज़र निगरानी। यदि Shizuku बंद हो जाए या आप लोकल VPN बंद कर दें, तो बेसिक मोड सामान्य रूप से काम करता रहेगा।</string>
+    <string name="adv_vpn_title">1. लोकल DNS डोमेन मॉनिटर</string>
+    <string name="adv_vpn_desc">ऑन-डिवाइस DNS डोमेन लुकअप देखने और संदिग्ध माइनिंग पूल या प्यूनिकोड डोमेन को चिह्नित करने के लिए एंड्रॉइड के लोकल VpnService का उपयोग करता है। कोई ट्रैफ़िक डिक्रिप्ट नहीं होता और AEGISES को कुछ नहीं भेजा जाता।</string>
+    <string name="adv_vpn_stop">लोकल VPN बंद करें</string>
+    <string name="adv_vpn_start">लोकल VPN मॉनिटर चालू करें</string>
+    <string name="adv_shizuku_title">2. Shizuku (CPU और सेंसर जांच)</string>
+    <string name="adv_shizuku_status_prefix">स्थिति: %1$s</string>
+    <string name="adv_shizuku_guide">सेटअप गाइड:\n1. ओपन-सोर्स Shizuku ऐप इंस्टॉल करें और वायरलेस डीबगिंग से चालू करें (रूट की आवश्यकता नहीं)।\n2. AEGISES की रीड-ओनली Shizuku UserService को जोड़ने के लिए नीचे \'जांचें / अनुमति दें\' टैप करें।\n3. रीबूट के बाद Shizuku बंद होने पर AEGISES अपने आप बेसिक मोड पर लौट आता है।</string>
+    <string name="adv_shizuku_check_btn">जांचें / अनुमति दें</string>
+
+    <!-- SMS Lab (Debug Builds Only) -->
+    <string name="sms_lab_title">SMS लैब</string>
+    <string name="sms_lab_debug_badge">डीबग SMS सिम्युलेटर</string>
+    <string name="sms_lab_description">काल्पनिक नाम, नंबर और .example/.test लिंक वाले नमूना संदेशों को ठीक उसी IncomingSmsProcessor से भेजता है जिसका उपयोग वास्तविक इनकमिंग SMS करते हैं (हेडर जांच, नियम, ML, लिंक जांच, एन्क्रिप्टेड DB सेव और चेतावनी नोटिफिकेशन)। सिम्युलेटेड रिकॉर्ड अलग टैग होते हैं और इनबॉक्स व आंकड़ों से बाहर रहते हैं।</string>
+    <string name="sms_lab_pass_count">पास: %1$d</string>
+    <string name="sms_lab_fail_count">फेल: %1$d</string>
+    <string name="sms_lab_saved_count">%1$d सिम्युलेटेड सहेजे गए</string>
+    <string name="sms_lab_send_all">सभी भेजें (%1$d)</string>
+    <string name="sms_lab_clear_simulated">सिम्युलेटेड डेटा मिटाएं</string>
+    <string name="sms_lab_custom_section">कस्टम सिम्युलेटेड SMS भेजें</string>
+    <string name="sms_lab_custom_sender">प्रेषक ID या फ़ोन नंबर</string>
+    <string name="sms_lab_custom_message">सिम्युलेटेड SMS संदेश</string>
+    <string name="sms_lab_send_custom">कस्टम सिम्युलेटेड SMS भेजें</string>
+    <string name="sms_lab_actual_label">वास्तविक: %1$s (%2$d/100)</string>
+    <string name="sms_lab_samples_section">अंतर्निहित परीक्षण नमूने (%1$d)</string>
+    <string name="sms_lab_send_one">भेजें</string>
+    <string name="sms_lab_expected_header">अपेक्षित</string>
+    <string name="sms_lab_actual_header">वास्तविक</string>
+    <string name="sms_lab_not_run">चलाया नहीं गया</string>
+    <string name="sms_lab_pass">पास</string>
+    <string name="sms_lab_fail">फेल</string>
 </resources>

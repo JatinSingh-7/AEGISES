@@ -161,8 +161,8 @@ class IndianSenderHeaderParser {
 
         val isPersonal = PERSONAL_INDIAN_MOBILE_REGEX.matches(cleaned)
         val impersonationWarning = if (isPersonal || (!NUMERIC_SHORTCODE_REGEX.matches(cleaned) && sender.any { it.isDigit() })) {
-            detectClaimedInstitution(messageBody)?.let { claimed ->
-                "Personal mobile number ($sender) claims to be ${claimed.displayName} (${claimed.category}). Official Indian banks, UPI apps, and government agencies use registered TRAI headers (ending in -S, -T, or -G), not personal mobile numbers."
+            detectImpersonationWithRisk(messageBody)?.let { claimed ->
+                "Personal mobile number ($sender) claims to be ${claimed.displayName} (${claimed.category}) and includes a risky request or threat. Official Indian banks, UPI apps, and government agencies use registered TRAI headers (ending in -S, -T, or -G), not personal mobile numbers."
             }
         } else {
             null
@@ -176,9 +176,21 @@ class IndianSenderHeaderParser {
         )
     }
 
-    private fun detectClaimedInstitution(body: String): KnownOrg? {
+    /**
+     * A personal number merely mentioning a bank or telecom (e.g. "Meet me near SBI ATM" or
+     * "Recharge my Airtel number") must NOT be flagged by that alone.
+     * Require BOTH:
+     * 1. A claim to be / speak officially for that organisation, AND
+     * 2. A risky request or threat (OTP, PIN, KYC, payment/refund/QR, link, APK, or block/disconnect threat).
+     */
+    private fun detectImpersonationWithRisk(body: String): KnownOrg? {
         if (body.isBlank()) return null
         val lower = body.lowercase()
+
+        val hasClaimToBeOrg = ORG_CLAIM_PATTERNS.any { it.containsMatchIn(lower) }
+        val hasRiskyRequestOrThreat = RISKY_REQUEST_PATTERNS.any { it.containsMatchIn(lower) }
+        if (!hasClaimToBeOrg || !hasRiskyRequestOrThreat) return null
+
         for (org in KNOWN_ORGS) {
             if (org.category in setOf("Bank", "Government", "Government/Regulator", "UPI/Payments", "Utility", "Telecom")) {
                 if (org.impersonationKeywords.any { kw ->
@@ -192,4 +204,23 @@ class IndianSenderHeaderParser {
         }
         return null
     }
+
+    private val ORG_CLAIM_PATTERNS: List<Regex> = listOf(
+        Regex("\\b(?:dear\\s+(?:customer|user|member|sir|madam|account\\s*holder|sbi|hdfc|icici|axis|pnb|kotak|jio|airtel|paytm|phonepe)|valued\\s+customer)\\b", RegexOption.IGNORE_CASE),
+        Regex("\\b(?:your\\s+(?:sbi|hdfc|icici|axis|pnb|kotak|bank|yono|pan|aadha?ar|sim|jio|airtel|vi|bsnl|paytm|phonepe|electricity|power)\\s+(?:account|a/c|kyc|card|sim|number|connection|wallet|upi))\\b", RegexOption.IGNORE_CASE),
+        Regex("\\b(?:from\\s+(?:sbi|hdfc|icici|axis|pnb|rbi|uidai|trai|airtel|jio|bsnl|paytm|phonepe|income\\s*tax|electricity|cyber\\s*police|customs|cbi))\\b", RegexOption.IGNORE_CASE),
+        Regex("\\b(?:customer\\s*(?:care|support|desk)|helpdesk|support\\s*team|verification\\s*team|official\\s*notice|urgent\\s*notice|department\\s*notice|bank\\s*manager|electricity\\s*officer|telecom\\s*department|trai\\s*notice|rbi\\s*alert)\\b", RegexOption.IGNORE_CASE),
+        Regex("\\b(?:sbi|hdfc|icici|axis|pnb|kotak|rbi|uidai|trai|airtel|jio|bsnl|paytm|phonepe|income\\s*tax|electricity|cyber\\s*police|customs|cbi)\\s+(?:notice|alert|warning|department|pan\\s*card\\s*(?:suspend|block|expir)|sim\\s*(?:card\\s*)?(?:suspend|block|disconnect)|account\\s*(?:suspend|block|expir))", RegexOption.IGNORE_CASE),
+        Regex("\\b(?:aapka|apka|aapke|aapki)\\s+(?:sbi|hdfc|icici|axis|pnb|bank|khata|khaata|sim|jio|airtel|pan|aadha?ar|bijli|electricity|paytm|phonepe)\\b", RegexOption.IGNORE_CASE),
+        Regex("(?:bank|sbi|hdfc|airtel|jio|trai|rbi|police)\\s+(?:ki\\s+taraf\\s+se|team|helpline|officer|se\\s+bol)", RegexOption.IGNORE_CASE),
+        Regex("(?:प्रिय\\s*ग्राहक|आपका\\s*(?:बैंक|खाता|एसबीआई|एचडीएफसी|पैन|आधार|सिम|बिजली)|बैंक\\s*की\\s*तरफ\\s*से|कस्टमर\\s*केयर|आधिकारिक\\s*सूचना|विभाग\\s*की\\s*ओर\\s*से)", RegexOption.IGNORE_CASE),
+    )
+
+    private val RISKY_REQUEST_PATTERNS: List<Regex> = listOf(
+        Regex("\\b(?:otp|upi\\s*pin|mpin|atm\\s*pin|cvv|password|kyc|e-?kyc|pan\\s*(?:update|verify|link)|aadha?ar\\s*(?:update|verify|link))\\b", RegexOption.IGNORE_CASE),
+        Regex("\\b(?:https?://|www\\.|[a-z0-9-]+\\.(?:in|com|xyz|top|tk|ml|click|site|online|example|test|ly|cc)/?|\\.apk)\\b", RegexOption.IGNORE_CASE),
+        Regex("\\b(?:block|blocked|suspend|suspended|deactivat\\w*|freeze|frozen|disconnect\\w*|cut\\s*off|arrest|warrant|penalty|fine|legal\\s*action|scan\\s*qr|approve\\s*collect|processing\\s*fee|pay\\s*now|transfer|refund\\s*claim|anydesk|teamviewer|quicksupport)\\b", RegexOption.IGNORE_CASE),
+        Regex("\\b(?:turant|band\\s*ho|kat\\s*jayeg|bheje|bhejo|update\\s*kar|verify\\s*kar|click\\s*kar|download\\s*kar|pin\\s*daal)\\b", RegexOption.IGNORE_CASE),
+        Regex("(?:ओटीपी|पिन|केवाईसी|बंद\\s*हो|ब्लॉक|निलंबित|काट\\s*दिया|कट\\s*जाएगा|लिंक\\s*पर\\s*क्लिक|गिरफ्तारी|जुर्माना|तुरंत|अपडेट\\s*करें|भेजें|एपीके)", RegexOption.IGNORE_CASE),
+    )
 }

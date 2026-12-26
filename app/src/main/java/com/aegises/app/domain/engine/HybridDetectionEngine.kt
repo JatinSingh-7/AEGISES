@@ -120,20 +120,43 @@ class HybridDetectionEngine(
             }
         }
 
-        // Combine ML probability with calibrated language weight
+        // Combine ML probability with calibrated language weight.
+        // Note: Genuine non-promotional TRAI headers (-T/-S/-G) STILL run full rules, link, and ML checks above.
+        // When ZERO scam rules matched and ZERO links exist on a known non-promotional TRAI header, cap
+        // standalone ML-only boost because UCI-trained spam priors over-score routine Indian numeric service alerts
+        // (such as IRCTC PNR, UIDAI SRN, or Jio data quota notices).
+        val isCleanRegisteredNonPromoHeader = header != null &&
+            header.isTraiHeader &&
+            header.matchedOrganisation != null &&
+            header.suffix != TraiSuffix.PROMOTIONAL &&
+            header.impersonationWarning == null &&
+            rules.totalScore == 0 &&
+            highestLink == null
+
         val mlScoreContribution = (ml.scamProbability * 100f * ml.weightApplied).roundToInt()
         if (ml.scamProbability >= 0.72f) {
-            score = maxOf(score, mlScoreContribution + (if (rules.totalScore > 0) 15 else 0))
-            reasons += ThreatReason(
-                code = "ML_CLASSIFIER_HIGH",
-                title = "On-device ML flagged scam language (${(ml.scamProbability * 100).roundToInt()}%)",
-                detail = buildString {
-                    append("Evaluated locally via ${ml.runtimeEngine} (${ml.detectedLanguage}). ")
-                    if (ml.note != null) append(ml.note)
-                },
-                severity = if (ml.scamProbability >= 0.88f) ReasonSeverity.WARNING else ReasonSeverity.INFO,
-                weight = mlScoreContribution,
-            )
+            if (isCleanRegisteredNonPromoHeader) {
+                score = maxOf(score, minOf(mlScoreContribution, 15))
+                reasons += ThreatReason(
+                    code = "ML_CLASSIFIER_NOTE",
+                    title = "Automated service-style text noted by ML (${(ml.scamProbability * 100).roundToInt()}%)",
+                    detail = "Evaluated locally via ${ml.runtimeEngine} (${ml.detectedLanguage}). No phishing rules or suspicious links matched this registered ${header.matchedOrganisation} alert.",
+                    severity = ReasonSeverity.INFO,
+                    weight = minOf(mlScoreContribution, 15),
+                )
+            } else {
+                score = maxOf(score, mlScoreContribution + (if (rules.totalScore > 0) 15 else 0))
+                reasons += ThreatReason(
+                    code = "ML_CLASSIFIER_HIGH",
+                    title = "On-device ML flagged scam language (${(ml.scamProbability * 100).roundToInt()}%)",
+                    detail = buildString {
+                        append("Evaluated locally via ${ml.runtimeEngine} (${ml.detectedLanguage}). ")
+                        if (ml.note != null) append(ml.note)
+                    },
+                    severity = if (ml.scamProbability >= 0.88f) ReasonSeverity.WARNING else ReasonSeverity.INFO,
+                    weight = mlScoreContribution,
+                )
+            }
         } else if (strongOverride && ml.scamProbability < 0.5f) {
             reasons += ThreatReason(
                 code = "STRONG_EVIDENCE_OVERRIDE",

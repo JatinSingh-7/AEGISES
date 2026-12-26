@@ -62,4 +62,44 @@ class IndianSenderHeaderParserTest {
         assertTrue(benign.isPersonalMobileNumber)
         assertNull(benign.impersonationWarning)
     }
+
+    @Test
+    fun personalNumberMerelyMentioningBankOrTelecomIsNotFlagged() {
+        val samples = listOf(
+            "Hey Rohan, I am standing outside the SBI branch near MG Road.",
+            "Can you recharge my Airtel prepaid number after dinner?",
+            "Bhai HDFC ATM metro station ke paas kharab pada hai, dusre ATM chalte hain.",
+            "Yaar Jio ka network subah se thoda slow chal raha hai.",
+            "I transferred Rs 300 to your PhonePe for lunch yesterday.",
+            "My sister just got a job at ICICI Bank in Pune.",
+            "Did you read the new RBI repo rate news today?",
+            "Please check if my Income Tax return email arrived.",
+        )
+        for (body in samples) {
+            val res = parser.parse("+919000010099", body)
+            assertTrue(res.isPersonalMobileNumber)
+            assertNull("Should NOT flag benign mention: $body", res.impersonationWarning)
+        }
+    }
+
+    @Test
+    fun personalNumberClaimingOrgWithoutRiskyRequestIsNotFlagged() {
+        val res = parser.parse("+919000010098", "Hi, I work at HDFC Bank branch on Park Street, let us catch up for coffee.")
+        assertTrue(res.isPersonalMobileNumber)
+        assertNull("Org mention without risky request should not be flagged", res.impersonationWarning)
+    }
+
+    @Test
+    fun personalNumberClaimingOrgWithRiskyRequestIsFlagged() {
+        val riskySamples = listOf(
+            "Dear SBI customer, your YONO KYC will be blocked today. Click https://sbi-kyc.example",
+            "Main HDFC Bank se bol raha hu, apna OTP aur UPI PIN abhi share karo varna account band hoga.",
+            "TRAI notice: your Airtel SIM card will be disconnected in 2 hours. Call 9000010035.",
+        )
+        for (body in riskySamples) {
+            val res = parser.parse("+919000010097", body)
+            assertTrue(res.isPersonalMobileNumber)
+            assertNotNull("Expected impersonation warning for: $body", res.impersonationWarning)
+        }
+    }
 }

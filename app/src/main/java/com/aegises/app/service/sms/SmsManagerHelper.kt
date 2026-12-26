@@ -16,6 +16,29 @@ import com.aegises.app.domain.model.VerdictLevel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+enum class SmsInactiveReason {
+    NO_TELEPHONY_HARDWARE,
+    RECEIVE_SMS_DENIED,
+    READ_SMS_DENIED,
+    AUTO_SCAN_DISABLED_IN_SETTINGS,
+    NOTIFICATIONS_DENIED,
+}
+
+data class SmsProtectionStatus(
+    val hasTelephonyHardware: Boolean,
+    val isDefaultSmsApp: Boolean,
+    val hasReceiveSmsPermission: Boolean,
+    val hasReadSmsPermission: Boolean,
+    val hasSendSmsPermission: Boolean,
+    val hasNotificationPermission: Boolean,
+    val autoScanEnabled: Boolean,
+    val inactiveReasons: List<SmsInactiveReason>,
+) {
+    val isScanningActive: Boolean
+        get() = hasTelephonyHardware &&
+            (isDefaultSmsApp || (hasReceiveSmsPermission && autoScanEnabled))
+}
+
 /**
  * Handles Default SMS App role checking/requesting, reading Android's Telephony SMS provider,
  * persisting incoming/outgoing SMS when AEGISES is the default SMS app (so zero messages are lost),
@@ -52,9 +75,47 @@ class SmsManagerHelper(private val context: Context) {
         ContextCompat.checkSelfPermission(context, Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED ||
             isDefaultSmsApp()
 
+    fun hasReceiveSmsPermission(): Boolean =
+        ContextCompat.checkSelfPermission(context, Manifest.permission.RECEIVE_SMS) == PackageManager.PERMISSION_GRANTED ||
+            isDefaultSmsApp()
+
     fun hasSendSmsPermission(): Boolean =
         ContextCompat.checkSelfPermission(context, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED ||
             isDefaultSmsApp()
+
+    fun hasNotificationPermission(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+
+    fun hasTelephonyHardware(): Boolean =
+        context.packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)
+
+    fun evaluateProtectionStatus(autoScanEnabled: Boolean): SmsProtectionStatus {
+        val hasTelephony = hasTelephonyHardware()
+        val isDefault = isDefaultSmsApp()
+        val hasReceive = hasReceiveSmsPermission()
+        val hasRead = hasReadSmsPermission()
+        val hasSend = hasSendSmsPermission()
+        val hasNotif = hasNotificationPermission()
+
+        val reasons = buildList {
+            if (!hasTelephony) add(SmsInactiveReason.NO_TELEPHONY_HARDWARE)
+            if (!isDefault && !hasReceive) add(SmsInactiveReason.RECEIVE_SMS_DENIED)
+            if (!isDefault && !hasRead) add(SmsInactiveReason.READ_SMS_DENIED)
+            if (!isDefault && !autoScanEnabled) add(SmsInactiveReason.AUTO_SCAN_DISABLED_IN_SETTINGS)
+            if (!hasNotif) add(SmsInactiveReason.NOTIFICATIONS_DENIED)
+        }
+        return SmsProtectionStatus(
+            hasTelephonyHardware = hasTelephony,
+            isDefaultSmsApp = isDefault,
+            hasReceiveSmsPermission = hasReceive,
+            hasReadSmsPermission = hasRead,
+            hasSendSmsPermission = hasSend,
+            hasNotificationPermission = hasNotif,
+            autoScanEnabled = autoScanEnabled,
+            inactiveReasons = reasons,
+        )
+    }
 
     suspend fun loadConversations(
         verdictsBySender: Map<String, Pair<VerdictLevel, Int>> = emptyMap(),

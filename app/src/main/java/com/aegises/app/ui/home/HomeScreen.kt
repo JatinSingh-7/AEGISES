@@ -30,11 +30,9 @@ import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -45,12 +43,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aegises.app.R
 import com.aegises.app.core.designsystem.AegisesEmptyState
 import com.aegises.app.core.designsystem.AegisesLoadingState
 import com.aegises.app.core.designsystem.AegisesSpacing
@@ -89,7 +89,7 @@ fun HomeScreenContent(
     val haptics = LocalHapticFeedback.current
 
     if (state.isLoading) {
-        AegisesLoadingState(label = "Checking on-device protection status...", modifier = modifier)
+        AegisesLoadingState(label = stringResource(R.string.home_loading), modifier = modifier)
         return
     }
 
@@ -97,6 +97,62 @@ fun HomeScreenContent(
         SecurityStatusLevel.PROTECTED -> SemanticTone.VERIFIED
         SecurityStatusLevel.ATTENTION -> SemanticTone.WARNING
         SecurityStatusLevel.CRITICAL -> SemanticTone.CRITICAL
+    }
+
+    val statusHeadline = when (state.statusMode) {
+        HomeStatusMode.ACTIVE_SCAMS -> if (state.activeScamsCount == 1) {
+            stringResource(R.string.home_status_scam_single)
+        } else {
+            stringResource(R.string.home_status_scam_plural, state.activeScamsCount)
+        }
+        HomeStatusMode.RISKY_APPS -> if (state.riskyAppsCount == 1) {
+            stringResource(R.string.home_status_apps_single)
+        } else {
+            stringResource(R.string.home_status_apps_plural, state.riskyAppsCount)
+        }
+        HomeStatusMode.MANUAL_ONLY -> stringResource(R.string.home_status_manual_title)
+        HomeStatusMode.PROTECTED -> stringResource(R.string.status_protected)
+    }
+
+    val statusSubtitle = when (state.statusMode) {
+        HomeStatusMode.ACTIVE_SCAMS -> stringResource(R.string.home_status_scam_subtitle)
+        HomeStatusMode.RISKY_APPS -> stringResource(R.string.home_status_apps_subtitle)
+        HomeStatusMode.MANUAL_ONLY -> stringResource(R.string.home_status_manual_subtitle)
+        HomeStatusMode.PROTECTED -> {
+            val parts = mutableListOf<String>()
+            parts += when {
+                state.isDefaultSmsApp -> stringResource(R.string.home_shield_default_sms)
+                state.hasSmsPermission -> stringResource(R.string.home_shield_sms)
+                else -> stringResource(R.string.home_shield_manual)
+            }
+            if (state.hasNotificationAccess) parts += stringResource(R.string.home_shield_notif)
+            if (state.advancedModeEnabled) parts += stringResource(R.string.home_shield_advanced)
+            parts.joinToString(" • ")
+        }
+    }
+
+    val actionTitle = when (state.actionType) {
+        HomeActionType.REVIEW_SCAM -> stringResource(R.string.home_action_review_scam_title)
+        HomeActionType.REVIEW_APP -> stringResource(R.string.home_action_review_app_title, state.actionAppName.orEmpty())
+        HomeActionType.FIRST_APP_AUDIT -> stringResource(R.string.home_action_first_audit_title)
+        HomeActionType.ENABLE_AUTO_ALERTS -> stringResource(R.string.home_action_enable_auto_title)
+        HomeActionType.CHECK_NOW -> stringResource(R.string.home_action_check_now_title)
+    }
+
+    val actionDesc = when (state.actionType) {
+        HomeActionType.REVIEW_SCAM -> state.actionDetailText ?: stringResource(R.string.home_action_review_scam_fallback)
+        HomeActionType.REVIEW_APP -> state.actionDetailText ?: stringResource(R.string.home_action_review_app_fallback)
+        HomeActionType.FIRST_APP_AUDIT -> stringResource(R.string.home_action_first_audit_desc)
+        HomeActionType.ENABLE_AUTO_ALERTS -> stringResource(R.string.home_action_enable_auto_desc)
+        HomeActionType.CHECK_NOW -> stringResource(R.string.home_action_check_now_desc)
+    }
+
+    val actionButton = when (state.actionType) {
+        HomeActionType.REVIEW_SCAM -> stringResource(R.string.home_action_view_details)
+        HomeActionType.REVIEW_APP -> stringResource(R.string.home_action_inspect_apps)
+        HomeActionType.FIRST_APP_AUDIT -> stringResource(R.string.home_action_scan_apps)
+        HomeActionType.ENABLE_AUTO_ALERTS -> stringResource(R.string.home_action_review_permissions)
+        HomeActionType.CHECK_NOW -> stringResource(R.string.action_paste_message)
     }
 
     LazyColumn(
@@ -124,16 +180,16 @@ fun HomeScreenContent(
                 SecurityStatusLevel.CRITICAL -> Icons.Outlined.GppBad
             }
             val statusLabel = when (state.statusLevel) {
-                SecurityStatusLevel.PROTECTED -> "Protected"
-                SecurityStatusLevel.ATTENTION -> "Attention"
-                SecurityStatusLevel.CRITICAL -> "Action needed"
+                SecurityStatusLevel.PROTECTED -> stringResource(R.string.home_status_label_protected)
+                SecurityStatusLevel.ATTENTION -> stringResource(R.string.home_status_label_attention)
+                SecurityStatusLevel.CRITICAL -> stringResource(R.string.home_status_label_critical)
             }
 
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .semantics(mergeDescendants = true) {
-                        contentDescription = "$statusLabel: ${state.statusHeadline}. ${state.statusSubtitle}"
+                        contentDescription = "$statusLabel: $statusHeadline. $statusSubtitle"
                     },
                 shape = MaterialTheme.shapes.large,
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -162,12 +218,12 @@ fun HomeScreenContent(
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = state.statusHeadline,
+                                text = statusHeadline,
                                 style = MaterialTheme.typography.titleLarge,
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
                             Text(
-                                text = state.statusSubtitle,
+                                text = statusSubtitle,
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -179,19 +235,18 @@ fun HomeScreenContent(
                         color = MaterialTheme.colorScheme.outlineVariant,
                     )
 
-                    // Single primary recommended next action
                     Text(
-                        text = "Next recommended step",
+                        text = stringResource(R.string.home_next_step_label),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
                     Text(
-                        text = state.nextAction.title,
+                        text = actionTitle,
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        text = state.nextAction.description,
+                        text = actionDesc,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -199,21 +254,21 @@ fun HomeScreenContent(
                     Button(
                         onClick = {
                             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            onNavigate(state.nextAction.route)
+                            onNavigate(state.actionRoute)
                         },
                         modifier = Modifier
                             .fillMaxWidth()
                             .defaultMinSize(minHeight = AegisesSpacing.minTouchTarget),
                     ) {
-                        Text(state.nextAction.buttonLabel)
+                        Text(actionButton)
                     }
                 }
             }
         }
 
-        // 2. Quick-check list (list-led, no repetitive card grid)
+        // 2. Quick-check list
         item(key = "quick_tools_header") {
-            SectionHeader(title = "Check something now")
+            SectionHeader(title = stringResource(R.string.home_quick_header))
         }
 
         item(key = "quick_tools_list") {
@@ -225,29 +280,29 @@ fun HomeScreenContent(
                 Column {
                     QuickActionListRow(
                         icon = Icons.Outlined.ContentPasteSearch,
-                        title = "Paste message or SMS",
-                        subtitle = "Check English, Hindi, or Hinglish text and sender IDs",
+                        title = stringResource(R.string.home_quick_paste_title),
+                        subtitle = stringResource(R.string.home_quick_paste_subtitle),
                         onClick = { onNavigate("manual_scan") },
                     )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     QuickActionListRow(
                         icon = Icons.Outlined.DocumentScanner,
-                        title = "Scan screenshot (OCR)",
-                        subtitle = "Extract editable Latin & Devanagari text on-device",
+                        title = stringResource(R.string.home_quick_ocr_title),
+                        subtitle = stringResource(R.string.home_quick_ocr_subtitle),
                         onClick = { onNavigate("screenshot_ocr") },
                     )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     QuickActionListRow(
                         icon = Icons.Outlined.Link,
-                        title = "Inspect a link",
-                        subtitle = "Check Punycode, lookalikes, shorteners & redirects",
+                        title = stringResource(R.string.home_quick_link_title),
+                        subtitle = stringResource(R.string.home_quick_link_subtitle),
                         onClick = { onNavigate("link_checker") },
                     )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     QuickActionListRow(
                         icon = Icons.AutoMirrored.Outlined.HelpOutline,
-                        title = "Offline safety guide",
-                        subtitle = "Rule-based answers for UPI, KYC, and fraud questions",
+                        title = stringResource(R.string.home_quick_guide_title),
+                        subtitle = stringResource(R.string.home_quick_guide_subtitle),
                         onClick = { onNavigate("offline_assistant") },
                     )
                 }
@@ -280,29 +335,29 @@ fun HomeScreenContent(
                     Spacer(modifier = Modifier.width(AegisesSpacing.md))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Already clicked or paid? Call 1930",
+                            text = stringResource(R.string.home_emergency_title),
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                         Text(
-                            text = "Step-by-step recovery & cybercrime.gov.in",
+                            text = stringResource(R.string.home_emergency_subtitle),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     Icon(
                         imageVector = Icons.Outlined.ChevronRight,
-                        contentDescription = "Open emergency help",
+                        contentDescription = stringResource(R.string.home_emergency_cd),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
         }
 
-        // 4. Fraud Intelligence cross-linked clusters (only when real linked findings exist)
+        // 4. Fraud Intelligence cross-linked clusters
         if (state.fraudClusters.isNotEmpty()) {
             item(key = "clusters_header") {
-                SectionHeader(title = "Linked fraud patterns (${state.fraudClusters.size})")
+                SectionHeader(title = stringResource(R.string.home_clusters_header, state.fraudClusters.size))
             }
             items(state.fraudClusters.take(3), key = { it.clusterKey }) { cluster ->
                 FraudClusterRow(cluster = cluster)
@@ -312,14 +367,14 @@ fun HomeScreenContent(
         // 5. Recent real alerts
         item(key = "recent_header") {
             SectionHeader(
-                title = "Recent activity",
+                title = stringResource(R.string.home_recent_header),
                 trailing = {
                     if (state.recentAlerts.isNotEmpty()) {
                         TextButton(
                             onClick = { onNavigate("history") },
                             modifier = Modifier.defaultMinSize(minHeight = AegisesSpacing.minTouchTarget),
                         ) {
-                            Text("All history")
+                            Text(stringResource(R.string.home_all_history))
                         }
                     }
                 },
@@ -329,10 +384,10 @@ fun HomeScreenContent(
         if (state.recentAlerts.isEmpty()) {
             item(key = "recent_empty") {
                 AegisesEmptyState(
-                    title = "No scans recorded yet",
-                    description = "Paste a suspicious message, scan a screenshot, or inspect a link to see real on-device alerts here.",
+                    title = stringResource(R.string.home_empty_title),
+                    description = stringResource(R.string.home_empty_desc),
                     icon = Icons.Outlined.Shield,
-                    actionLabel = "Paste a message",
+                    actionLabel = stringResource(R.string.home_empty_action),
                     onAction = { onNavigate("manual_scan") },
                 )
             }
@@ -445,6 +500,8 @@ fun AlertListRow(
     val tone = verdictToTone(alert.verdict)
     val timeLabel = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
         .format(Date(alert.timestampMs))
+    val sourceText = scanSourceLabel(alert.source)
+    val verdictText = verdictLabel(alert.verdict)
 
     Surface(
         modifier = modifier
@@ -467,7 +524,7 @@ fun AlertListRow(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = alert.sender ?: alert.source.displayName,
+                    text = alert.sender ?: sourceText,
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
@@ -475,7 +532,15 @@ fun AlertListRow(
                     modifier = Modifier.weight(1f),
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                SemanticBadge(label = "${alert.verdict.displayName} • ${alert.score}", tone = tone)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (alert.isSimulated) {
+                        SemanticBadge(
+                            label = stringResource(R.string.badge_simulated),
+                            tone = SemanticTone.INFO,
+                        )
+                    }
+                    SemanticBadge(label = "$verdictText • ${alert.score}", tone = tone)
+                }
             }
             Text(
                 text = alert.contentPreview,
@@ -485,12 +550,35 @@ fun AlertListRow(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = "${alert.source.displayName} • $timeLabel",
+                text = buildString {
+                    append("$sourceText • $timeLabel")
+                    if (alert.isSimulated) append(" • ${stringResource(R.string.badge_simulated)}")
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.outline,
             )
         }
     }
+}
+
+@Composable
+fun verdictLabel(verdict: VerdictLevel): String = when (verdict) {
+    VerdictLevel.LOW_RISK -> stringResource(R.string.verdict_low_risk)
+    VerdictLevel.SPAM -> stringResource(R.string.verdict_spam)
+    VerdictLevel.SUSPICIOUS -> stringResource(R.string.verdict_suspicious)
+    VerdictLevel.LIKELY_SCAM -> stringResource(R.string.verdict_likely_scam)
+}
+
+@Composable
+fun scanSourceLabel(source: ScanSource): String = when (source) {
+    ScanSource.SMS_INCOMING -> stringResource(R.string.source_sms_incoming)
+    ScanSource.NOTIFICATION -> stringResource(R.string.source_notification)
+    ScanSource.MANUAL_TEXT -> stringResource(R.string.source_manual_text)
+    ScanSource.SHARED_TEXT -> stringResource(R.string.source_shared_text)
+    ScanSource.SCREENSHOT_OCR -> stringResource(R.string.source_screenshot_ocr)
+    ScanSource.LINK_CHECK -> stringResource(R.string.source_link_check)
+    ScanSource.APP_SCAN -> stringResource(R.string.source_app_scan)
+    ScanSource.APK_FILE -> stringResource(R.string.source_apk_file)
 }
 
 fun verdictToTone(verdict: VerdictLevel): SemanticTone = when (verdict) {
@@ -509,8 +597,9 @@ private fun HomePreviewDark() {
                 state = HomeUiState(
                     isLoading = false,
                     statusLevel = SecurityStatusLevel.PROTECTED,
-                    statusHeadline = "On-device protection active",
-                    statusSubtitle = "Default SMS shield active • Notification shield on",
+                    statusMode = HomeStatusMode.PROTECTED,
+                    isDefaultSmsApp = true,
+                    hasNotificationAccess = true,
                 ),
                 onNavigate = {},
             )
@@ -528,14 +617,14 @@ private fun HomePreviewLight() {
                     isLoading = false,
                     isOnline = false,
                     statusLevel = SecurityStatusLevel.CRITICAL,
-                    statusHeadline = "1 high-risk scam alert",
-                    statusSubtitle = "Review the flagged KYC message below.",
+                    statusMode = HomeStatusMode.ACTIVE_SCAMS,
+                    activeScamsCount = 1,
                     recentAlerts = listOf(
                         MessageScanResult(
                             id = 1,
                             source = ScanSource.SMS_INCOMING,
-                            sender = "+919876543210",
-                            contentPreview = "Dear SBI customer your YONO KYC expired today, update at sbi-kyc-update.xyz",
+                            sender = "+919000010001",
+                            contentPreview = "Dear SBI customer your YONO KYC expired today, update at sbi-kyc-update.example",
                             score = 92,
                             verdict = VerdictLevel.LIKELY_SCAM,
                             reasons = emptyList(),

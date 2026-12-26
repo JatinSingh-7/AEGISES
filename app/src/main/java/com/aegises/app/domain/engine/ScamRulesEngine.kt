@@ -89,7 +89,8 @@ class ScamRulesEngine {
                     Regex("(?:enter|type|put|daale|dale)\\s+(?:your\\s+)?(?:upi\\s*)?pin\\s+(?:to\\s+)?(?:receive|get|claim|accept|credit|refund)", RegexOption.IGNORE_CASE),
                     Regex("(?:scan\\s+(?:this\\s+)?qr|approve\\s+(?:collect|payment)\\s+request|click\\s+pay).{0,30}(?:receive|get|claim|cashback|refund|credit)", RegexOption.IGNORE_CASE),
                     Regex("(?:cashback|refund|prize|reward).{0,25}(?:claim|receive).{0,25}(?:upi|phonepe|gpay|paytm|qr)", RegexOption.IGNORE_CASE),
-                    Regex("(?:पैसे\\s*(?:पाने|लेने|रिफंड)|कैशबैक).{0,30}(?:पिन\\s*डाल|क्यूआर\\s*स्कैन|क्यूआर\\s*कोड|लिंक\\s*पर\\s*क्लिक)", RegexOption.IGNORE_CASE),
+                    Regex("(?:पैसे\\s*(?:पाने|लेने|रिफंड)|कैशबैक).{0,60}(?:पिन\\s*डाल|क्यूआर\\s*स्कैन|क्यूआर\\s*कोड|लिंक\\s*पर\\s*क्लिक)", RegexOption.IGNORE_CASE),
+                    Regex("(?:क्यूआर\\s*कोड|क्युआर\\s*कोड).{0,35}(?:स्कैन).{0,35}(?:पिन|यूपीआई)", RegexOption.IGNORE_CASE),
                 ),
             ),
 

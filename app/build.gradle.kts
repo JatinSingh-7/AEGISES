@@ -51,6 +51,11 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+        aidl = true
+    }
+
+    sourceSets {
+        getByName("androidTest").assets.srcDir("$projectDir/schemas")
     }
 
     androidResources {
@@ -74,6 +79,10 @@ android {
             isReturnDefaultValues = true
         }
     }
+}
+
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 dependencies {

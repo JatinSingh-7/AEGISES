@@ -1,7 +1,10 @@
 package com.aegises.app.ui.settings
 
+import android.Manifest
 import android.content.Intent
+import android.net.Uri
 import android.net.VpnService
+import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -24,6 +27,7 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -43,24 +47,30 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aegises.app.BuildConfig
+import com.aegises.app.R
 import com.aegises.app.core.designsystem.AegisesSpacing
 import com.aegises.app.core.designsystem.AppThemeMode
 import com.aegises.app.core.designsystem.OfflineStatusBanner
 import com.aegises.app.core.designsystem.SectionHeader
 import com.aegises.app.core.designsystem.SemanticBadge
 import com.aegises.app.core.designsystem.SemanticTone
-import com.aegises.app.core.security.NetworkDisclosurePolicy
 import com.aegises.app.core.util.LocaleHelper
 import com.aegises.app.service.advanced.ShizukuStatus
 import com.aegises.app.service.notification.AegisesNotificationListener
+import com.aegises.app.ui.apps.shizukuBadgeLabel
+import com.aegises.app.ui.apps.shizukuStatusLabel
+import com.aegises.app.ui.messages.SmsDiagnosticsCard
 
 private val MONITORED_APP_CATALOG = listOf(
     "com.whatsapp" to "WhatsApp",
@@ -85,30 +95,35 @@ fun SettingsTabScreen(
     val shizukuStatus by viewModel.shizukuStatus.collectAsStateWithLifecycle()
     val vpnRunning by viewModel.vpnRunning.collectAsStateWithLifecycle()
     val isOnline by viewModel.isOnline.collectAsStateWithLifecycle()
-    val banner by viewModel.statusBanner.collectAsStateWithLifecycle()
+    val showDeletedBanner by viewModel.showDeletedBanner.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     var showDeleteAllDialog by remember { mutableStateOf(false) }
+    var permTick by remember { mutableIntStateOf(0) }
 
     val defaultSmsLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult(),
-    ) { }
+    ) { permTick++ }
+
+    val smsPermLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) { permTick++ }
 
     if (showDeleteAllDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteAllDialog = false },
-            title = { Text("Delete all AEGISES data?") },
-            text = { Text("This permanently deletes all scan history, app audit snapshots, permission history, contacted domains, trusted senders, and preferences stored on this phone.") },
+            title = { Text(stringResource(R.string.settings_delete_dialog_title)) },
+            text = { Text(stringResource(R.string.settings_delete_dialog_body)) },
             confirmButton = {
                 TextButton(
                     onClick = {
                         viewModel.deleteAllData()
                         showDeleteAllDialog = false
                     },
-                ) { Text("Delete everything", color = MaterialTheme.colorScheme.error) }
+                ) { Text(stringResource(R.string.settings_delete_confirm), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteAllDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showDeleteAllDialog = false }) { Text(stringResource(R.string.common_cancel)) }
             },
         )
     }
@@ -127,7 +142,7 @@ fun SettingsTabScreen(
             item { OfflineStatusBanner() }
         }
 
-        banner?.let { msg ->
+        if (showDeletedBanner) {
             item {
                 Surface(
                     shape = MaterialTheme.shapes.medium,
@@ -140,8 +155,13 @@ fun SettingsTabScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(msg, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.weight(1f))
-                        TextButton(onClick = { viewModel.clearBanner() }) { Text("OK") }
+                        Text(
+                            text = stringResource(R.string.settings_deleted_banner),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TextButton(onClick = { viewModel.clearBanner() }) { Text(stringResource(R.string.common_ok)) }
                     }
                 }
             }
@@ -149,7 +169,7 @@ fun SettingsTabScreen(
 
         // Language & Theme
         item {
-            SectionHeader(title = "Appearance & language")
+            SectionHeader(title = stringResource(R.string.settings_appearance_header))
             Surface(
                 shape = MaterialTheme.shapes.large,
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -159,29 +179,29 @@ fun SettingsTabScreen(
                     modifier = Modifier.padding(AegisesSpacing.lg),
                     verticalArrangement = Arrangement.spacedBy(AegisesSpacing.md),
                 ) {
-                    Text("Language", style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.settings_language), style = MaterialTheme.typography.titleSmall)
                     Row(horizontalArrangement = Arrangement.spacedBy(AegisesSpacing.sm)) {
                         FilterChip(
                             selected = settings.language == LocaleHelper.LANG_ENGLISH,
                             onClick = { viewModel.setLanguage(LocaleHelper.LANG_ENGLISH) },
-                            label = { Text("English") },
+                            label = { Text(stringResource(R.string.settings_lang_en)) },
                             modifier = Modifier.defaultMinSize(minHeight = AegisesSpacing.minTouchTarget),
                         )
                         FilterChip(
                             selected = settings.language == LocaleHelper.LANG_HINDI,
                             onClick = { viewModel.setLanguage(LocaleHelper.LANG_HINDI) },
-                            label = { Text("हिन्दी (Hindi)") },
+                            label = { Text(stringResource(R.string.settings_lang_hi)) },
                             modifier = Modifier.defaultMinSize(minHeight = AegisesSpacing.minTouchTarget),
                         )
                     }
 
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    Text("Theme", style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.settings_theme), style = MaterialTheme.typography.titleSmall)
                     Row(horizontalArrangement = Arrangement.spacedBy(AegisesSpacing.sm)) {
                         listOf(
-                            AppThemeMode.DARK to "Dark",
-                            AppThemeMode.LIGHT to "Light",
-                            AppThemeMode.SYSTEM to "System",
+                            AppThemeMode.DARK to stringResource(R.string.settings_theme_dark),
+                            AppThemeMode.LIGHT to stringResource(R.string.settings_theme_light),
+                            AppThemeMode.SYSTEM to stringResource(R.string.settings_theme_system),
                         ).forEach { (mode, label) ->
                             FilterChip(
                                 selected = settings.themeMode == mode,
@@ -195,79 +215,146 @@ fun SettingsTabScreen(
             }
         }
 
-        // Permissions & Protection Channels
-        item {
-            val isDefaultSms = viewModel.smsHelper.isDefaultSmsApp()
-            val notifGranted = AegisesNotificationListener.isNotificationAccessGranted(context)
-            SectionHeader(title = "Permissions & protection")
-            Surface(
-                shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            ) {
-                Column(
-                    modifier = Modifier.padding(AegisesSpacing.lg),
-                    verticalArrangement = Arrangement.spacedBy(AegisesSpacing.md),
+        // Debug-only SMS Lab entry
+        if (BuildConfig.DEBUG) {
+            item {
+                SectionHeader(title = stringResource(R.string.settings_debug_tools_header))
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onNavigate("sms_lab") },
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 ) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .defaultMinSize(minHeight = 64.dp)
+                            .padding(AegisesSpacing.lg),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        Icon(Icons.Outlined.Science, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Automatic SMS scanning", style = MaterialTheme.typography.titleSmall)
-                            Text("Scan incoming SMS locally on-device", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        Switch(checked = settings.smsAutoScanEnabled, onCheckedChange = { viewModel.setSmsAutoScan(it) })
-                    }
-
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("Default SMS app", style = MaterialTheme.typography.titleSmall)
+                            Text(stringResource(R.string.settings_sms_lab_title), style = MaterialTheme.typography.titleSmall)
                             Text(
-                                if (isDefaultSms) "AEGISES is your default SMS app" else "Optional full protected inbox & MMS",
+                                text = stringResource(R.string.settings_sms_lab_desc),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        OutlinedButton(
-                            onClick = {
-                                viewModel.smsHelper.createRequestDefaultSmsIntent()?.let { defaultSmsLauncher.launch(it) }
-                            },
-                            modifier = Modifier.defaultMinSize(minHeight = AegisesSpacing.minTouchTarget),
-                        ) {
-                            Text(if (isDefaultSms) "Active" else "Set default")
-                        }
+                        Icon(Icons.Outlined.ChevronRight, contentDescription = stringResource(R.string.sms_lab_title))
                     }
+                }
+            }
+        }
 
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        // Permissions & Protection Channels + Live SMS Diagnostics
+        item {
+            val smsDiag = remember(permTick, settings.smsAutoScanEnabled) {
+                viewModel.smsHelper.evaluateProtectionStatus(settings.smsAutoScanEnabled)
+            }
+            val isDefaultSms = smsDiag.isDefaultSmsApp
+            val notifGranted = AegisesNotificationListener.isNotificationAccessGranted(context)
+            SectionHeader(title = stringResource(R.string.settings_perms_header))
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("Notification listener (WhatsApp & apps)", style = MaterialTheme.typography.titleSmall)
-                            Text(
-                                if (notifGranted) "Granted — scanning selected apps below" else "Off — grant to inspect incoming alerts",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+            Column(verticalArrangement = Arrangement.spacedBy(AegisesSpacing.md)) {
+                SmsDiagnosticsCard(
+                    status = smsDiag,
+                    onGrantPermissions = {
+                        val perms = buildList {
+                            add(Manifest.permission.READ_SMS)
+                            add(Manifest.permission.RECEIVE_SMS)
+                            add(Manifest.permission.SEND_SMS)
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                add(Manifest.permission.POST_NOTIFICATIONS)
+                            }
+                        }.toTypedArray()
+                        smsPermLauncher.launch(perms)
+                    },
+                    onEnableAutoScan = { viewModel.setSmsAutoScan(true) },
+                    onOpenAppInfo = {
+                        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                            data = Uri.fromParts("package", context.packageName, null)
                         }
-                        OutlinedButton(
-                            onClick = {
-                                runCatching { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
-                            },
-                            modifier = Modifier.defaultMinSize(minHeight = AegisesSpacing.minTouchTarget),
+                        runCatching { context.startActivity(intent) }
+                    },
+                )
+
+                Surface(
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(AegisesSpacing.lg),
+                        verticalArrangement = Arrangement.spacedBy(AegisesSpacing.md),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(if (notifGranted) "Manage" else "Enable")
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(stringResource(R.string.settings_auto_sms_title), style = MaterialTheme.typography.titleSmall)
+                                Text(
+                                    stringResource(R.string.settings_auto_sms_desc),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Switch(checked = settings.smsAutoScanEnabled, onCheckedChange = { viewModel.setSmsAutoScan(it) })
+                        }
+
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(stringResource(R.string.settings_default_sms_title), style = MaterialTheme.typography.titleSmall)
+                                Text(
+                                    stringResource(if (isDefaultSms) R.string.settings_default_sms_on else R.string.settings_default_sms_off),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            OutlinedButton(
+                                onClick = {
+                                    viewModel.smsHelper.createRequestDefaultSmsIntent()?.let { defaultSmsLauncher.launch(it) }
+                                },
+                                modifier = Modifier.defaultMinSize(minHeight = AegisesSpacing.minTouchTarget),
+                            ) {
+                                Text(stringResource(if (isDefaultSms) R.string.common_active else R.string.settings_set_default))
+                            }
+                        }
+
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(stringResource(R.string.settings_notif_title), style = MaterialTheme.typography.titleSmall)
+                                Text(
+                                    stringResource(if (notifGranted) R.string.settings_notif_on else R.string.settings_notif_off),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            OutlinedButton(
+                                onClick = {
+                                    runCatching { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+                                },
+                                modifier = Modifier.defaultMinSize(minHeight = AegisesSpacing.minTouchTarget),
+                            ) {
+                                Text(stringResource(if (notifGranted) R.string.settings_manage else R.string.settings_enable))
+                            }
                         }
                     }
                 }
@@ -276,7 +363,7 @@ fun SettingsTabScreen(
 
         // Per-app notification monitoring list
         item {
-            SectionHeader(title = "Monitored notification apps")
+            SectionHeader(title = stringResource(R.string.settings_monitored_apps_header))
             Surface(
                 shape = MaterialTheme.shapes.large,
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -308,7 +395,7 @@ fun SettingsTabScreen(
 
         // Privacy & Opt-In Network Controls
         item {
-            SectionHeader(title = "Privacy & network controls")
+            SectionHeader(title = stringResource(R.string.settings_privacy_header))
             Surface(
                 shape = MaterialTheme.shapes.large,
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -319,7 +406,7 @@ fun SettingsTabScreen(
                     verticalArrangement = Arrangement.spacedBy(AegisesSpacing.md),
                 ) {
                     Text(
-                        text = "AEGISES has no backend, accounts, ads, or analytics. Storage is encrypted with SQLCipher using an Android Keystore key, and sensitive data is excluded from backups.",
+                        text = stringResource(R.string.settings_privacy_statement),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -330,8 +417,8 @@ fun SettingsTabScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(NetworkDisclosurePolicy.LIVE_LINK_CHECK_TITLE, style = MaterialTheme.typography.titleSmall)
-                            Text(NetworkDisclosurePolicy.LIVE_LINK_CHECK_DISCLOSURE, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(stringResource(R.string.net_live_link_title), style = MaterialTheme.typography.titleSmall)
+                            Text(stringResource(R.string.net_live_link_disclosure), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Switch(checked = settings.liveLinkCheckEnabled, onCheckedChange = { viewModel.setLiveLinkCheck(it) })
                     }
@@ -342,8 +429,8 @@ fun SettingsTabScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(NetworkDisclosurePolicy.RULE_UPDATE_TITLE, style = MaterialTheme.typography.titleSmall)
-                            Text(NetworkDisclosurePolicy.RULE_UPDATE_DISCLOSURE, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(stringResource(R.string.net_rule_update_title), style = MaterialTheme.typography.titleSmall)
+                            Text(stringResource(R.string.net_rule_update_disclosure), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Switch(checked = settings.ruleUpdatesEnabled, onCheckedChange = { viewModel.setRuleUpdates(it) })
                     }
@@ -353,7 +440,7 @@ fun SettingsTabScreen(
 
         // Advanced Mode entry
         item {
-            SectionHeader(title = "Advanced mode (optional)")
+            SectionHeader(title = stringResource(R.string.settings_advanced_header))
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -372,21 +459,22 @@ fun SettingsTabScreen(
                     Icon(Icons.Outlined.Shield, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Local VPN & Shizuku setup", style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.settings_advanced_row_title), style = MaterialTheme.typography.titleSmall)
+                        val vpnText = stringResource(if (vpnRunning) R.string.common_active else R.string.common_off)
                         Text(
-                            text = "VPN: ${if (vpnRunning) "Active" else "Off"} • Shizuku: ${shizukuStatus.label}",
+                            text = stringResource(R.string.behav_status_line, vpnText, shizukuStatusLabel(shizukuStatus)),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    Icon(Icons.Outlined.ChevronRight, contentDescription = "Open Advanced mode setup")
+                    Icon(Icons.Outlined.ChevronRight, contentDescription = stringResource(R.string.settings_advanced_row_cd))
                 }
             }
         }
 
         // Trusted senders
         if (trusted.isNotEmpty()) {
-            item { SectionHeader(title = "Local trusted senders (${trusted.size})") }
+            item { SectionHeader(title = stringResource(R.string.settings_trusted_header, trusted.size)) }
             items(trusted, key = { it.normalizedSender }) { sender ->
                 Surface(
                     shape = MaterialTheme.shapes.medium,
@@ -405,7 +493,7 @@ fun SettingsTabScreen(
                             Text(sender.note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         IconButton(onClick = { viewModel.removeTrustedSender(sender.normalizedSender) }) {
-                            Icon(Icons.Outlined.DeleteOutline, contentDescription = "Remove trusted sender")
+                            Icon(Icons.Outlined.DeleteOutline, contentDescription = stringResource(R.string.settings_remove_trusted_cd))
                         }
                     }
                 }
@@ -414,7 +502,7 @@ fun SettingsTabScreen(
 
         // Delete All Data
         item {
-            SectionHeader(title = "Data reset")
+            SectionHeader(title = stringResource(R.string.settings_data_reset_header))
             Button(
                 onClick = { showDeleteAllDialog = true },
                 colors = ButtonDefaults.buttonColors(
@@ -427,7 +515,7 @@ fun SettingsTabScreen(
             ) {
                 Icon(Icons.Outlined.DeleteForever, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
-                Text("Delete all AEGISES data")
+                Text(stringResource(R.string.settings_delete_all))
             }
         }
     }
@@ -455,10 +543,10 @@ fun AdvancedModeSetupScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Advanced mode setup") },
+                title = { Text(stringResource(R.string.adv_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.cd_back))
                     }
                 },
             )
@@ -486,14 +574,14 @@ fun AdvancedModeSetupScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text("Enable Advanced mode", style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.adv_enable_title), style = MaterialTheme.typography.titleMedium)
                             Switch(
                                 checked = settings.advancedModeEnabled,
                                 onCheckedChange = { viewModel.setAdvancedMode(it) },
                             )
                         }
                         Text(
-                            text = "Optional power-user monitoring. Basic mode continues working normally if Shizuku stops or you disable the local VPN.",
+                            text = stringResource(R.string.adv_enable_desc),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -517,14 +605,14 @@ fun AdvancedModeSetupScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text("1. Local DNS Domain Monitor", style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.adv_vpn_title), style = MaterialTheme.typography.titleMedium)
                             SemanticBadge(
-                                label = if (vpnRunning) "Active" else "Stopped",
+                                label = stringResource(if (vpnRunning) R.string.common_active else R.string.common_stopped),
                                 tone = if (vpnRunning) SemanticTone.VERIFIED else SemanticTone.INFO,
                             )
                         }
                         Text(
-                            text = "Uses Android's local VpnService to observe DNS domain lookups on-device and flag suspicious mining pools or Punycode domains. No traffic is decrypted and nothing leaves your phone to AEGISES.",
+                            text = stringResource(R.string.adv_vpn_desc),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -545,7 +633,7 @@ fun AdvancedModeSetupScreen(
                                 .fillMaxWidth()
                                 .defaultMinSize(minHeight = AegisesSpacing.minTouchTarget),
                         ) {
-                            Text(if (vpnRunning) "Stop Local VPN" else "Start Local VPN Monitor")
+                            Text(stringResource(if (vpnRunning) R.string.adv_vpn_stop else R.string.adv_vpn_start))
                         }
                     }
                 }
@@ -572,15 +660,15 @@ fun AdvancedModeSetupScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text("2. Shizuku (CPU & Sensor Checks)", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                            SemanticBadge(label = shizukuStatus.name.replace('_', ' '), tone = tone)
+                            Text(stringResource(R.string.adv_shizuku_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                            SemanticBadge(label = shizukuBadgeLabel(shizukuStatus), tone = tone)
                         }
                         Text(
-                            text = "Status: ${shizukuStatus.label}",
+                            text = stringResource(R.string.adv_shizuku_status_prefix, shizukuStatusLabel(shizukuStatus)),
                             style = MaterialTheme.typography.bodyMedium,
                         )
                         Text(
-                            text = "Guided setup:\n1. Install the open-source Shizuku app and start it via Wireless Debugging (no root required).\n2. Tap 'Check / Authorize Shizuku' below to grant AEGISES read-only access.\n3. If Shizuku stops after a reboot, AEGISES falls back cleanly to Basic mode.",
+                            text = stringResource(R.string.adv_shizuku_guide),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -596,7 +684,7 @@ fun AdvancedModeSetupScreen(
                                     .weight(1f)
                                     .defaultMinSize(minHeight = AegisesSpacing.minTouchTarget),
                             ) {
-                                Text("Check / Authorize")
+                                Text(stringResource(R.string.adv_shizuku_check_btn))
                             }
                         }
                     }

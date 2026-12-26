@@ -25,12 +25,14 @@ enum class HistoryFilter(val label: String) {
     SUSPICIOUS("Suspicious"),
     SPAM("Spam"),
     LOW_RISK("Low risk"),
+    SIMULATED("Simulated"),
 }
 
 data class HistoryUiState(
     val filter: HistoryFilter = HistoryFilter.ALL,
     val items: List<MessageScanResult> = emptyList(),
     val totalCount: Int = 0,
+    val simulatedCount: Int = 0,
     val weeklyReport: WeeklyReportSummary? = null,
 )
 
@@ -58,11 +60,13 @@ class HistoryViewModel @Inject constructor(
             HistoryFilter.SUSPICIOUS -> all.filter { it.verdict == VerdictLevel.SUSPICIOUS }
             HistoryFilter.SPAM -> all.filter { it.verdict == VerdictLevel.SPAM }
             HistoryFilter.LOW_RISK -> all.filter { it.verdict == VerdictLevel.LOW_RISK }
+            HistoryFilter.SIMULATED -> all.filter { it.isSimulated }
         }
         HistoryUiState(
             filter = filter,
             items = filtered,
             totalCount = all.size,
+            simulatedCount = all.count { it.isSimulated },
             weeklyReport = weekly,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HistoryUiState())
@@ -75,13 +79,17 @@ class HistoryViewModel @Inject constructor(
         viewModelScope.launch { repository.deleteScan(id) }
     }
 
+    fun clearSimulatedHistory() {
+        viewModelScope.launch { repository.clearSimulatedScans() }
+    }
+
     fun clearAllHistory() {
         viewModelScope.launch { repository.clearScanHistory() }
     }
 
     fun loadWeeklyReport() {
         viewModelScope.launch {
-            val scans = repository.observeAllScans().first()
+            val scans = repository.observeRealScans().first()
             val apps = repository.observeAppAudits().first()
             val clusters = fraudIntelligence.buildClusters(scans, apps)
             _weeklyReport.value = repository.buildWeeklyReport(clusters.size)
