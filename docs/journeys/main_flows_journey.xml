@@ -1,0 +1,19 @@
+<journey name="AEGISES Core Protection Flows">
+  <description>
+    End-to-end emulator journey verifying Home dashboard, Manual Scam Scan (English/Hinglish/Indian KYC),
+    Threat Result &amp; Feedback, Emergency 1930 screen, Offline Assistant, Messages tab, Apps Scanner tab,
+    History tab, and Settings tab (theme toggle &amp; privacy controls).
+  </description>
+  <actions>
+    <action>Verify the app launches on the Home screen showing AEGISES and a security status section</action>
+    <action>Tap "Paste message or SMS" on the Home screen</action>
+    <action>Enter a suspicious Indian KYC scam message with a personal number sender and tap "Check for scam signals"</action>
+    <action>Verify the Threat analysis screen displays "Likely scam", a high risk score, and plain-language reasons</action>
+    <action>Tap "Emergency Help &amp; 1930 Helpline" and verify 1930 helpline and cybercrime.gov.in options are shown</action>
+    <action>Navigate back to Home and tap the "Messages" bottom navigation tab</action>
+    <action>Verify Messages screen shows manual scanners, Default SMS option, and graceful permission-denied card when SMS permission is not yet granted</action>
+    <action>Tap the "Apps" bottom navigation tab and verify installed apps audit list and "Scan APK" button are displayed</action>
+    <action>Tap the "History" bottom navigation tab and verify the scanned KYC scam appears in encrypted history</action>
+    <action>Tap the "Settings" bottom navigation tab and verify Language (English/Hindi), Theme (Dark/Light/System), Privacy controls, Advanced mode, and Delete all AEGISES data are visible</action>
+  </actions>
+</journey>
