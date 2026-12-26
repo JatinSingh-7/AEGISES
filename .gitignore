@@ -1,0 +1,36 @@
+# Gradle & Android Studio
+.gradle/
+build/
+*/build/
+local.properties
+*.iml
+.idea/
+.cxx/
+captures/
+.externalNativeBuild/
+.navigation/
+output.json
+
+# Signing & Secrets (NEVER commit)
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+keystore.properties
+google-services.json
+.env
+.env.*
+
+# Python / ML caches & raw downloaded datasets
+tools/ml/.cache/
+tools/**/__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS & Temp
+.DS_Store
+Thumbs.db
+*.tmp
+*.log

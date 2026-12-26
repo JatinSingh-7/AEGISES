@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AEGISES</string>
+    <string name="notification_listener_label">AEGISES Scam Alert Shield</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_messages">Messages</string>
+    <string name="nav_apps">Apps</string>
+    <string name="nav_history">History</string>
+    <string name="nav_settings">Settings</string>
+
+    <string name="status_protected">Device protection active</string>
+    <string name="status_attention">Action recommended</string>
+    <string name="status_alert">High-risk threat detected</string>
+    <string name="offline_banner">Offline mode — on-device scam, link-pattern, and app checks remain active.</string>
+
+    <string name="verdict_low_risk">Low risk</string>
+    <string name="verdict_spam">Spam</string>
+    <string name="verdict_suspicious">Suspicious</string>
+    <string name="verdict_likely_scam">Likely scam</string>
+
+    <string name="action_paste_message">Paste message</string>
+    <string name="action_scan_screenshot">Scan screenshot</string>
+    <string name="action_check_link">Check link</string>
+    <string name="action_emergency_help">Emergency help (1930)</string>
+    <string name="action_offline_assistant">Safety guide</string>
+    <string name="action_scan_apk">Scan APK file</string>
+    <string name="action_mark_scam">Mark as scam</string>
+    <string name="action_mark_safe">Mark safe</string>
+    <string name="action_trust_sender">Trust sender</string>
+    <string name="action_open_settings">Open Android Settings</string>
+    <string name="action_try_again">Try again</string>
+
+    <string name="emergency_title">Emergency Fraud Help</string>
+    <string name="emergency_call_1930">Call 1930 Cybercrime Helpline</string>
+    <string name="emergency_open_portal">Open cybercrime.gov.in</string>
+
+    <string name="assistant_title">Offline Safety Guide</string>
+    <string name="assistant_badge">Rule-based offline guide (not AI)</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_privacy">Privacy &amp; network</string>
+    <string name="settings_advanced">Advanced mode</string>
+    <string name="settings_delete_all">Delete all AEGISES data</string>
+</resources>
